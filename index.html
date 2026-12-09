@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Aula 05 — Web Services e REST | Programação Web Back-end</title>
+<link rel="stylesheet" href="deck/deck.css?v=2">
+<link rel="stylesheet" href="deck/comum.css?v=1">
+<style>
+  .dark { background:#1E1F22; color:#E8E8E8; border-radius:20px; padding:26px 32px; box-sizing:border-box; font:500 25px/1.6 var(--mono); box-shadow:var(--sombra); white-space:pre }
+  .dark .k { color:#FF8A8F } .dark .s { color:#9FE3A8 } .dark .f { color:#8FD3FF } .dark .n { color:#FFC978 } .dark .c { color:#7d8188 } .dark .t { color:#FFB4B7 }
+  .m-get{--c:#128A4A} .m-post{--c:#C26A00} .m-put{--c:#0A8A94} .m-delete{--c:#D7141D}
+  .tagm { display:inline-block; padding:4px 12px; border-radius:8px; background:var(--c); color:#fff; font:800 22px var(--mono) }
+
+  /* Web service */
+  #ws .foto { left:96px; top:290px; width:760px; height:520px }
+  #ws .lado { left:910px; top:290px; width:594px; display:grid; gap:16px }
+
+  /* Mapa de integrações */
+  #mapa .palco { left:96px; top:270px; width:900px; height:580px }
+  #mapa svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
+  #mapa .lin { stroke:var(--linha); stroke-width:5; stroke-dasharray:10 10; fill:none; transition:stroke .3s }
+  #mapa .lin.on { stroke:var(--acento); animation: corre .6s linear infinite }
+  @keyframes corre { to { stroke-dashoffset:-20 } }
+  #mapa .srv { position:absolute; left:360px; top:200px; width:180px; height:180px; border-radius:36px; background:var(--tinta); color:#fff; display:grid; place-items:center; text-align:center; font:400 30px/1 var(--tit); box-shadow:var(--sombra) }
+  #mapa .srv small { display:block; font:600 16px var(--mono); color:#C9CCC5; margin-top:6px }
+  .app { all:unset; position:absolute; cursor:pointer; width:130px; height:130px; border-radius:30px; background:var(--branco); box-shadow:var(--sombra); display:grid; place-items:center; font-size:62px; transition:transform .25s var(--mola) }
+  .app:hover, .app.on { transform:scale(1.12) }
+  .app.on { outline:4px solid var(--acento) }
+  #mapa .info { left:1040px; top:290px; width:464px; min-height:300px; background:var(--branco); border-radius:22px; padding:30px; box-sizing:border-box; box-shadow:var(--sombra) }
+  #mapa .info h3 { font:400 44px/1 var(--tit); text-transform:uppercase; margin:0 0 12px; color:var(--acento) }
+  #mapa .info p { font:500 24px/1.45 var(--txt); margin:0 }
+  #mapa .info code { display:block; margin-top:16px; font:700 20px var(--mono); background:var(--papel2); padding:10px 14px; border-radius:10px; white-space:normal; word-break:break-all }
+
+  /* REST */
+  #rest .grade4 { left:96px; top:300px; width:1408px }
+  #rest .card h3 { font-size:28px } #rest .card p { font-size:22px }
+  #rest .nota { left:96px; top:720px; width:1408px }
+
+  /* Recursos */
+  #recursos .foto { left:1100px; top:290px; width:404px; height:303px }
+  #recursos .lista { left:96px; top:300px; width:960px }
+  #recursos .lista li { font-size:30px }
+  #recursos .lista code { font:700 28px var(--mono); color:var(--acento) }
+
+  /* Jogo URL */
+  #jogourl .url { left:96px; top:300px; width:1408px; height:130px; border-radius:65px; background:var(--branco); box-shadow:var(--sombra); display:flex; align-items:center; justify-content:center; font:700 50px var(--mono); }
+  #jogourl .bts { left:96px; top:470px; width:1408px; display:grid; grid-template-columns:1fr 1fr; gap:24px }
+  .bj { all:unset; cursor:pointer; text-align:center; padding:30px 0; border-radius:22px; font:800 40px var(--txt); color:#fff; transition:transform .2s var(--mola) }
+  .bj:hover { transform:translateY(-6px) }
+  .bj.bom { background:var(--ok) } .bj.mau { background:var(--acento) }
+  .bj.x { animation:treme .45s; opacity:.5 }
+  #jogourl .fb { left:96px; top:640px; width:1408px; font:600 30px/1.4 var(--txt); min-height:90px; text-align:center }
+  #jogourl .placar { left:96px; top:800px; width:1408px; text-align:center; font:700 26px var(--mono); color:var(--tinta2) }
+
+  /* Tabela método+URL */
+  #tabela .tab { left:96px; top:290px; width:960px; display:grid; gap:12px }
+  .ln2 { all:unset; cursor:pointer; display:grid; grid-template-columns:150px 1fr; align-items:center; gap:20px; background:var(--branco); border-radius:16px; padding:16px 22px; box-shadow:var(--sombra); font:700 28px var(--mono); transition:.25s var(--ease) }
+  .ln2:hover, .ln2.on { transform:translateX(10px); outline:4px solid var(--c) }
+  .ln2 .tagm { text-align:center; font-size:24px }
+  #tabela .acao { left:1100px; top:290px; width:404px; min-height:330px; background:var(--tinta); color:#fff; border-radius:22px; padding:30px; box-sizing:border-box }
+  #tabela .acao .emo { font-size:80px }
+  #tabela .acao h3 { font:400 46px/1.05 var(--tit); text-transform:uppercase; margin:10px 0 }
+  #tabela .acao p { font:500 24px/1.4 var(--txt); color:#C9CCC5; margin:0 }
+
+  /* JSON x XML */
+  #xml .dark { left:96px; top:290px; width:880px; height:480px; font-size:28px; line-height:1.6; transition:opacity .3s }
+  #xml .lado { left:1020px; top:290px; width:484px; display:grid; gap:16px }
+  #xml .tgl { left:96px; top:790px; display:flex; gap:14px }
+  #xml .tgl .btn.on { outline:4px solid var(--tinta); outline-offset:3px }
+
+  /* Código linha a linha */
+  .lal .code { left:96px; top:270px; width:900px; font-size:24px; line-height:1.5 }
+  .lal .ln { display:block; padding:0 10px; border-radius:8px; transition:background .3s, opacity .3s }
+  .lal.foco .ln { opacity:.35 }
+  .lal .ln.ativa { opacity:1 !important; background:rgba(215,20,29,.2) }
+  .lal .exp { left:1040px; top:280px; width:464px; min-height:330px; background:var(--branco); border-radius:22px; padding:30px; box-sizing:border-box; box-shadow:var(--sombra) }
+  .lal .exp .qtag { display:block; margin-bottom:12px }
+  .lal .exp p { font:600 27px/1.4 var(--txt); margin:0 }
+  .lal .nav { left:1040px; top:640px; display:flex; gap:12px }
+
+  /* Simulador */
+  #sim .rotas { left:96px; top:290px; width:520px; display:grid; gap:12px }
+  .rt { all:unset; cursor:pointer; background:var(--branco); border-radius:16px; padding:18px 22px; box-shadow:var(--sombra); font:700 26px var(--mono); display:flex; gap:14px; align-items:center; transition:transform .2s var(--mola) }
+  .rt:hover { transform:translateX(8px) }
+  .rt .tagm { font-size:20px }
+  #sim .resp { left:660px; top:290px; width:844px; height:540px; background:#1E1F22; border-radius:20px; padding:26px 32px; box-sizing:border-box; font:500 25px/1.55 var(--mono); color:#E8E8E8; white-space:pre; overflow:hidden }
+  #sim .resp .ok { color:#9FE3A8; font-weight:800 } #sim .resp .er { color:#FF8A8F; font-weight:800 } #sim .resp .h { color:#8FD3FF }
+  #sim .meu { left:96px; top:640px; width:520px; display:flex; gap:10px; align-items:center; background:var(--branco); border-radius:16px; padding:14px 18px; box-shadow:var(--sombra); box-sizing:border-box; font:700 24px var(--mono) }
+  #sim .meu input { all:unset; width:80px; border-bottom:3px solid var(--acento); color:var(--acento); text-align:center; font:800 26px var(--mono) }
+  #sim .meu .btn { padding:12px 18px; font-size:20px; margin-left:auto }
+
+  /* Prática */
+  #pratica .passos { left:96px; top:280px; width:760px; display:grid; gap:12px }
+  #pratica .passos .item { padding:12px 20px } #pratica .passos .item .bola { width:50px; height:50px; font-size:24px }
+  #pratica .foto { left:900px; top:280px; width:604px; height:453px }
+</style>
+</head>
+<body data-titulo="Programação Web Back-end · Aula 05" data-tema="papel">
+<div id="stage">
+
+  <section class="slide liso" id="capa" data-nome="Capa" data-sem-hud>
+    <img class="bg-img" src="img/capa.png" alt="" onerror="this.remove()">
+    <div class="veu"></div>
+    <div class="olho en" style="--d:100">// AULA 05 · PROGRAMAÇÃO WEB BACK-END</div>
+    <h1 class="mega"><span class="en" style="--d:200" data-scr>SUA PRIMEIRA</span><span class="en destaque" style="--d:380">API REST</span></h1>
+    <p class="sub en" style="--d:600"><b>Web Services</b>, regras do REST e um servidor que responde em JSON.</p>
+    <div class="term en term-cursor" style="--d:800">&gt; prof.ª Lais Ribeiro Sinatra · DEV CODE</div>
+  </section>
+
+  <section class="slide quizslide" id="revisao" data-nome="Revisão">
+    <span class="qtag en">// LEMBRA DA AULA 04?</span>
+    <div class="qpergunta en" style="--d:100">No Flask, quem transforma<br>um dict em <span class="destaque">JSON</span>?</div>
+    <div class="quiz en" style="--d:250" data-certa="2" data-explica="#rvE">
+      <button class="op"><span class="l">A</span>print()</button>
+      <button class="op"><span class="l">B</span>app.run()</button>
+      <button class="op"><span class="l">C</span>jsonify()</button>
+    </div>
+    <div class="explica" id="rvE">Isso! Hoje o <b>jsonify</b> vai virar o coração da nossa primeira API. ❤️</div>
+  </section>
+
+  <section class="slide" id="roteiro" data-nome="Roteiro">
+    <header class="cab"><span class="cod">// 03 · roteiro</span><h2 class="tit enx">O plano de hoje</h2></header>
+    <div class="grade4" style="left:96px;top:320px;width:1408px">
+      <div class="card canto pop" style="--d:100"><div class="icw" data-ic="nuvem"></div><h3>Web Service</h3><p>Sistemas conversando.</p></div>
+      <div class="card canto pop" style="--d:250"><div class="icw" data-ic="livro"></div><h3>REST</h3><p>As regras de boas maneiras.</p></div>
+      <div class="card canto pop" style="--d:400"><div class="icw" data-ic="seta"></div><h3>URLs</h3><p>Do bem e do mal.</p></div>
+      <div class="card canto pop" style="--d:550"><div class="icw" data-ic="foguete"></div><h3>1ª API</h3><p>Flask + jsonify.</p></div>
+    </div>
+    <div class="chip en" style="position:absolute;left:96px;top:760px;--d:700">🗺️ mapa de apps · 😇😈 jogo das URLs · 🧪 simulador de API</div>
+  </section>
+
+  <section class="slide" id="ws" data-nome="Web Service">
+    <header class="cab"><span class="cod">// 04 · definição</span><h2 class="tit enx">Web Service = balcão de atendimento</h2></header>
+    <figure class="foto zoom" style="margin:0"><img src="img/cardapio.png" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="tag">só se pede o que está no cardápio</span></figure>
+    <div class="lado">
+      <div class="item" data-s="1"><div class="bola" style="background:#FBE4E5">🤝</div><div><b>Web Service</b><span>Um programa que fica na internet <b>esperando pedidos</b> de outros programas.</span></div></div>
+      <div class="item" data-s="2"><div class="bola" style="background:#E0F3F4">🔌</div><div><b>API</b><span>O <b>cardápio</b> dele: a lista de pedidos que ele sabe atender e como pedir.</span></div></div>
+      <div class="item" data-s="3"><div class="bola" style="background:#FFF1DC">🧩</div><div><b>Integração</b><span>Apps diferentes (celular, site, outro sistema) usando o <b>mesmo</b> back-end.</span></div></div>
+    </div>
+  </section>
+
+  <section class="slide" id="mapa" data-nome="APIs no dia a dia">
+    <img class="bg-img" src="img/integracoes.png" alt="" style="opacity:.14" onerror="this.remove()">
+    <header class="cab"><span class="cod">// 05 · dia a dia</span><h2 class="tit enx">Você usa APIs o dia todo</h2></header>
+    <div class="palco en" data-sem-clique style="--d:150">
+      <svg viewBox="0 0 900 580"><path class="lin" d="M450 290 L120 90"/><path class="lin" d="M450 290 L780 90"/><path class="lin" d="M450 290 L80 470"/><path class="lin" d="M450 290 L820 470"/><path class="lin" d="M450 290 L450 520"/></svg>
+      <div class="srv">APIs<small>back-ends</small></div>
+      <button class="app" data-i="0" style="left:55px;top:25px">🌦️</button>
+      <button class="app" data-i="1" style="left:715px;top:25px">🍔</button>
+      <button class="app" data-i="2" style="left:15px;top:405px">🗺️</button>
+      <button class="app" data-i="3" style="left:755px;top:405px">💸</button>
+      <button class="app" data-i="4" style="left:385px;top:455px">🔐</button>
+    </div>
+    <div class="info en" style="--d:300"><h3 id="mT">Toque num app</h3><p id="mP">Cada um deles conversa com APIs o tempo todo.</p><code id="mC" style="display:none"></code></div>
+  </section>
+
+  <section class="slide" id="rest" data-nome="REST">
+    <header class="cab"><span class="cod">// 06 · REST</span><h2 class="tit enx">REST = regras de boas maneiras</h2></header>
+    <div class="grade4">
+      <div class="card canto" data-s="1"><div class="icw" data-ic="conversa"></div><h3>Cliente-servidor</h3><p>Quem pede e quem responde ficam separados.</p></div>
+      <div class="card canto" data-s="2"><div class="icw" data-ic="repete"></div><h3>Sem estado</h3><p>Cada pedido traz tudo que precisa. O garçom não "lembra" de você.</p></div>
+      <div class="card canto" data-s="3"><div class="icw" data-ic="pasta"></div><h3>Recursos</h3><p>Tudo é uma "coisa" com endereço: /alunos, /produtos.</p></div>
+      <div class="card canto" data-s="4"><div class="icw" data-ic="selo"></div><h3>Padrão</h3><p>Usa os métodos HTTP e status certinhos.</p></div>
+    </div>
+    <div class="nota item" data-s="5"><div class="bola" style="background:#FFF1DC">🎓</div><div><b>Criado por Roy Fielding, em 2000</b><span>Não é uma linguagem nem um programa: é um <b>jeito combinado</b> de construir APIs. API que segue as regras = "RESTful".</span></div></div>
+  </section>
+
+  <section class="slide" id="recursos" data-nome="Recursos">
+    <header class="cab"><span class="cod">// 07 · recursos</span><h2 class="tit enx">Recurso = substantivo</h2></header>
+    <ul class="lista">
+      <li data-s="1">📦 Recurso é a <b>coisa</b>: aluno, produto, pedido</li>
+      <li data-s="2">📍 Fica num endereço: <code>/alunos</code></li>
+      <li data-s="3">🔢 Um item específico: <code>/alunos/1</code></li>
+      <li data-s="4">🌳 Dentro de outro: <code>/alunos/1/notas</code></li>
+      <li data-s="5">🚫 O verbo NÃO vai na URL: quem diz a ação é o <b>método</b></li>
+    </ul>
+    <figure class="foto zoom" style="margin:0;--d:300"><img src="img/placas.png" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="tag">endereços claros</span></figure>
+  </section>
+
+  <section class="slide" id="jogourl" data-nome="URL do bem ou do mal">
+    <header class="cab"><span class="cod">// QUIZ 1 · jogo</span><h2 class="tit enx">URL do bem 😇 ou do mal 😈?</h2></header>
+    <div class="url en" style="--d:150" id="uU"></div>
+    <div class="bts" data-sem-clique><button class="bj bom" data-r="1">😇 do bem</button><button class="bj mau" data-r="0">😈 do mal</button></div>
+    <div class="fb" id="uF"></div>
+    <div class="placar" id="uS"></div>
+  </section>
+
+  <section class="slide" id="tabela" data-nome="Método + URL">
+    <header class="cab"><span class="cod">// 09 · semântica</span><h2 class="tit enx">Método + URL = ação</h2></header>
+    <div class="tab" data-sem-clique>
+      <button class="ln2 m-get" data-i="0"><span class="tagm">GET</span>/alunos</button>
+      <button class="ln2 m-get" data-i="1"><span class="tagm">GET</span>/alunos/1</button>
+      <button class="ln2 m-post" data-i="2"><span class="tagm">POST</span>/alunos</button>
+      <button class="ln2 m-put" data-i="3"><span class="tagm">PUT</span>/alunos/1</button>
+      <button class="ln2 m-delete" data-i="4"><span class="tagm">DELETE</span>/alunos/1</button>
+    </div>
+    <div class="acao en" style="--d:300"><div class="emo" id="tE">👆</div><h3 id="tT">Clique numa linha</h3><p id="tP">A mesma URL faz coisas diferentes dependendo do método.</p></div>
+  </section>
+
+  <section class="slide quizslide" id="quiz2" data-nome="Quiz 2">
+    <span class="qtag en">// QUIZ 2</span>
+    <div class="qpergunta en" style="--d:100">Qual a URL REST certa para<br><span class="destaque">apagar o produto 7</span>?</div>
+    <div class="quiz en" style="--d:250" data-certa="3" data-explica="#q2e">
+      <button class="op"><span class="l">A</span><code>GET /apagarProduto?id=7</code></button>
+      <button class="op"><span class="l">B</span><code>POST /produtos/deletar/7</code></button>
+      <button class="op"><span class="l">C</span><code>DELETE /Produto7</code></button>
+      <button class="op"><span class="l">D</span><code>DELETE /produtos/7</code></button>
+    </div>
+    <div class="explica" id="q2e">Substantivo no plural + id na URL, e a ação no <b>método DELETE</b>. 🗑️</div>
+  </section>
+
+  <section class="slide liso" id="impacto" data-nome="Impacto" data-sem-hud>
+    <h1 class="mega"><span class="en">Uma API bem feita</span><br><span class="en" style="--d:200">serve o site, o app</span><br><span class="en destaque" style="--d:400">e até a geladeira.</span></h1>
+    <p class="sub en" style="--d:700">Escreve uma vez, qualquer programa usa. 🧊📱💻</p>
+  </section>
+
+  <section class="slide" id="xml" data-nome="JSON x XML">
+    <header class="cab"><span class="cod">// 12 · formatos</span><h2 class="tit enx">JSON × XML: o mesmo dado</h2></header>
+    <div class="dark en" id="xC" style="--d:150"></div>
+    <div class="lado">
+      <div class="item" data-s="1"><div class="bola" style="background:#FBE4E5">🏷️</div><div><b>XML usa etiquetas</b><span>Cada dado fica entre <code>&lt;abre&gt;</code> e <code>&lt;/fecha&gt;</code>, igual HTML.</span></div></div>
+      <div class="item" data-s="2"><div class="bola" style="background:#E0F3F4">📝</div><div><b>Tudo é texto</b><span>No XML não tem true/number nativo: quem lê é que interpreta.</span></div></div>
+      <div class="item" data-s="3"><div class="bola" style="background:#E3F5EA">🏆</div><div><b>JSON venceu nas APIs</b><span>Mais curto e fácil de ler. XML ainda aparece em nota fiscal (NF-e) e sistemas antigos.</span></div></div>
+    </div>
+    <div class="tgl" data-sem-clique><button class="btn on" id="xJ">{ } JSON</button><button class="btn sec" id="xX">&lt;/&gt; XML</button></div>
+  </section>
+
+  <section class="slide lal" id="codigo1" data-nome="Primeira API">
+    <header class="cab"><span class="cod">// 13 · app.py</span><h2 class="tit enx">Nossa primeira API</h2></header>
+<pre class="code en" style="--d:150"><span class="ln"><span class="k">from</span> flask <span class="k">import</span> Flask, jsonify</span><span class="ln">app = <span class="f">Flask</span>(__name__)</span><span class="ln"> </span><span class="ln">alunos = [</span><span class="ln">    {<span class="s">"id"</span>: <span class="n">1</span>, <span class="s">"nome"</span>: <span class="s">"Ana"</span>},</span><span class="ln">    {<span class="s">"id"</span>: <span class="n">2</span>, <span class="s">"nome"</span>: <span class="s">"Bruno"</span>}</span><span class="ln">]</span><span class="ln"> </span><span class="ln"><span class="f">@app.route</span>(<span class="s">"/alunos"</span>)</span><span class="ln"><span class="k">def</span> <span class="f">listar</span>():</span><span class="ln">    <span class="k">return</span> <span class="f">jsonify</span>(alunos)</span><span class="ln"> </span><span class="ln">app.<span class="f">run</span>(debug=<span class="k">True</span>)</span></pre>
+    <div class="exp en" style="--d:300"><span class="qtag">// clique em ▶</span><p>Vamos entender cada parte.</p></div>
+    <div class="nav" data-sem-clique><button class="btn sec">◀</button><button class="btn">▶ próxima</button></div>
+  </section>
+
+  <section class="slide lal" id="codigo2" data-nome="Rota com id">
+    <header class="cab"><span class="cod">// 14 · /alunos/&lt;id&gt;</span><h2 class="tit enx">Buscando um aluno só</h2></header>
+<pre class="code en" style="--d:150"><span class="ln"><span class="f">@app.route</span>(<span class="s">"/alunos/&lt;int:id&gt;"</span>)</span><span class="ln"><span class="k">def</span> <span class="f">buscar</span>(id):</span><span class="ln">    <span class="k">for</span> a <span class="k">in</span> alunos:</span><span class="ln">        <span class="k">if</span> a[<span class="s">"id"</span>] == id:</span><span class="ln">            <span class="k">return</span> <span class="f">jsonify</span>(a)</span><span class="ln">    <span class="k">return</span> <span class="f">jsonify</span>({<span class="s">"erro"</span>: <span class="s">"não achei"</span>}), <span class="n">404</span></span></pre>
+    <div class="exp en" style="--d:300"><span class="qtag">// clique em ▶</span><p>Agora a URL recebe um número!</p></div>
+    <div class="nav" data-sem-clique><button class="btn sec">◀</button><button class="btn">▶ próxima</button></div>
+  </section>
+
+  <section class="slide" id="sim" data-nome="Simulador de API">
+    <header class="cab"><span class="cod">// 15 · simulador</span><h2 class="tit enx">Teste a nossa API</h2></header>
+    <div class="rotas" data-sem-clique>
+      <button class="rt" data-u="/alunos"><span class="tagm m-get">GET</span>/alunos</button>
+      <button class="rt" data-u="/alunos/1"><span class="tagm m-get">GET</span>/alunos/1</button>
+      <button class="rt" data-u="/alunos/2"><span class="tagm m-get">GET</span>/alunos/2</button>
+      <button class="rt" data-u="/alunos/99"><span class="tagm m-get">GET</span>/alunos/99</button>
+      <button class="rt" data-u="/professores"><span class="tagm m-get">GET</span>/professores</button>
+    </div>
+    <div class="meu" data-sem-clique>/alunos/<input id="sId" value="1" maxlength="3"><button class="btn" id="sGo">Enviar ▶</button></div>
+    <div class="resp en" id="sR" style="--d:200"><span class="h">// 127.0.0.1:5000 — clique numa rota</span></div>
+  </section>
+
+  <section class="slide" id="pratica" data-nome="Mão na massa">
+    <header class="cab"><span class="cod">// 16 · mão na massa</span><h2 class="tit enx">Sua API no DEV CODE</h2></header>
+    <div class="passos">
+      <div class="item" data-s="1"><div class="bola" style="background:#FBE4E5">1</div><div><b>Novo projeto Python</b><span>Nome: <code>api-alunos</code> · terminal: <code>pip install flask</code></span></div></div>
+      <div class="item" data-s="2"><div class="bola" style="background:#E0F3F4">2</div><div><b>Digite o app.py</b><span>A lista de alunos + rota <code>/alunos</code> (slide 13).</span></div></div>
+      <div class="item" data-s="3"><div class="bola" style="background:#FFF1DC">3</div><div><b>Adicione a rota com id</b><span>A função <code>buscar(id)</code> (slide 14).</span></div></div>
+      <div class="item" data-s="4"><div class="bola" style="background:#EEE">4</div><div><b>Teste no Cliente de API</b><span><code>GET 127.0.0.1:5000/alunos/1</code> → 200 · <code>/alunos/99</code> → 404</span></div></div>
+      <div class="item" data-s="5"><div class="bola" style="background:#E3F5EA">⭐</div><div><b>Desafio</b><span>Crie a rota <code>/cursos</code> com uma lista de 3 cursos.</span></div></div>
+    </div>
+    <figure class="foto zoom" style="margin:0;--d:200"><img src="img/api-pronta.png" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"></figure>
+  </section>
+
+  <section class="slide" id="final" data-nome="Quiz final">
+    <span class="qtag">// QUIZ FINAL · <span id="fN">1</span>/5</span>
+    <div class="barra-prog"><i id="fBar"></i></div>
+    <div class="qpergunta" id="fP"></div>
+    <div class="quiz" id="fQ" data-sem-clique></div>
+    <div class="rodape" data-sem-clique><div class="pts">Pontos: <b id="fPts">0</b></div><button class="btn sec" id="fProx" style="visibility:hidden">Próxima →</button></div>
+    <div class="resultado" id="fRes"><div class="mega destaque" id="fNota">5/5</div><p id="fMsg"></p><button class="btn" id="fDe" data-sem-clique>↺ Jogar de novo</button></div>
+  </section>
+
+  <section class="slide liso" id="fim" data-nome="Fim" data-sem-hud>
+    <h1 class="mega"><span class="en">Sua API</span><br><span class="en destaque" style="--d:200" data-digita="está respondendo!" data-atraso="600"></span></h1>
+    <p class="sub en" style="--d:900">Próxima aula: <b>API completa</b> — criar, editar e apagar com POST, PUT e DELETE. ✍️</p>
+  </section>
+
+</div>
+<script src="deck/deck.js?v=2"></script>
+<script src="deck/comum.js?v=1"></script>
+<script>
+  // ===== Mapa de integrações =====
+  (() => {
+    const A = [
+      ["Clima", "O app pergunta a uma API de previsão do tempo a temperatura da sua cidade.", "GET /previsao?cidade=SP"],
+      ["Delivery", "Cardápio, pedido e acompanhamento do motoboy: tudo vem de APIs.", "POST /pedidos"],
+      ["Mapas", "O app de corrida usa a API de mapas para traçar a rota.", "GET /rotas?de=casa&para=escola"],
+      ["Pix", "Seu banco chama a API do Banco Central para mandar o dinheiro.", "POST /pix"],
+      ["Login com Google", "O site pede para a API do Google confirmar quem é você.", "GET /usuario (Authorization: Bearer …)"]
+    ];
+    const lins = document.querySelectorAll("#mapa .lin");
+    document.querySelectorAll("#mapa .app").forEach(b => b.onclick = e => {
+      e.stopPropagation(); const i = +b.dataset.i;
+      document.querySelectorAll("#mapa .app").forEach(x => x.classList.remove("on")); lins.forEach(l => l.classList.remove("on"));
+      b.classList.add("on"); lins[i].classList.add("on");
+      $("mT").textContent = A[i][0]; $("mP").textContent = A[i][1]; $("mC").style.display = "block"; $("mC").textContent = A[i][2];
+      $("mT").parentElement.animate([{ transform: "scale(.96)", opacity: .4 }, { transform: "none", opacity: 1 }], { duration: 400, easing: "cubic-bezier(.3,1.4,.5,1)" });
+    });
+    Deck.on("mapa", { entra() { document.querySelectorAll("#mapa .on").forEach(x => x.classList.remove("on")); $("mT").textContent = "Toque num app"; $("mP").textContent = "Cada um deles conversa com APIs o tempo todo."; $("mC").style.display = "none"; } });
+  })();
+
+  // ===== Jogo URL do bem ou do mal =====
+  (() => {
+    const R = [
+      ["/alunos", 1, "Substantivo no plural, simples e claro. 😇"],
+      ["/pegarAlunos", 0, "Tem <b>verbo</b> na URL! Quem diz \"pegar\" é o método GET."],
+      ["/alunos/5", 1, "Um item pelo id. Perfeito! 😇"],
+      ["/Produtos_Lista", 0, "Maiúsculas e underline atrapalham. Prefira <b>/produtos</b>."],
+      ["/alunos/5/notas", 1, "As notas <b>do</b> aluno 5. Hierarquia certinha! 😇"],
+      ["/deletar?id=5", 0, "Verbo na URL de novo! O certo é <b>DELETE /alunos/5</b>."]
+    ];
+    let i = 0, ac = 0, errou = false, trava = false;
+    const mostra = () => {
+      trava = false; errou = false; document.querySelectorAll("#jogourl .bj").forEach(b => b.classList.remove("x"));
+      if (i >= R.length) { $("uU").textContent = "🏆 " + ac + "/" + R.length; $("uF").textContent = "Você já sabe escrever URLs REST!"; $("uS").textContent = ""; confete(...centro($("uU"))); return; }
+      $("uU").textContent = R[i][0]; $("uF").textContent = ""; $("uS").textContent = `rodada ${i + 1}/${R.length} · acertos ${ac}`;
+      $("uU").animate([{ opacity: 0, transform: "scale(.9)" }, { opacity: 1, transform: "none" }], { duration: 400, easing: "cubic-bezier(.3,1.4,.5,1)" });
+    };
+    document.querySelectorAll("#jogourl .bj").forEach(b => b.onclick = e => {
+      e.stopPropagation(); if (trava || i >= R.length) return;
+      if (+b.dataset.r === R[i][1]) { trava = true; if (!errou) ac++; $("uF").innerHTML = "✅ " + R[i][2]; confete(...centro(b)); i++; setTimeout(mostra, 1700); }
+      else { errou = true; b.classList.add("x"); $("uF").innerHTML = "❌ Olhe de novo: tem verbo? está no plural? tudo minúsculo?"; }
+    });
+    Deck.on("jogourl", { entra() { i = 0; ac = 0; mostra(); } });
+  })();
+
+  // ===== Tabela método + URL =====
+  (() => {
+    const T = [["📋", "Listar todos", "Devolve a lista inteira de alunos."], ["🔎", "Ver um", "Devolve só o aluno de id 1."], ["➕", "Cadastrar", "Cria um aluno novo com os dados do body."], ["🔄", "Atualizar", "Troca os dados do aluno 1."], ["🗑️", "Apagar", "Remove o aluno 1."]];
+    document.querySelectorAll("#tabela .ln2").forEach(l => l.onclick = e => {
+      e.stopPropagation(); const i = +l.dataset.i;
+      document.querySelectorAll("#tabela .ln2").forEach(x => x.classList.remove("on")); l.classList.add("on");
+      $("tE").textContent = T[i][0]; $("tT").textContent = T[i][1]; $("tP").textContent = T[i][2];
+      $("tE").animate([{ transform: "scale(.4) rotate(-20deg)" }, { transform: "none" }], { duration: 450, easing: "cubic-bezier(.3,1.4,.5,1)" });
+    });
+    Deck.on("tabela", { entra() { document.querySelectorAll("#tabela .ln2").forEach(x => x.classList.remove("on")); $("tE").textContent = "👆"; $("tT").textContent = "Clique numa linha"; $("tP").textContent = "A mesma URL faz coisas diferentes dependendo do método."; } });
+  })();
+
+  // ===== JSON x XML =====
+  (() => {
+    const J = '{\n  <span class="f">"aluno"</span>: {\n    <span class="f">"nome"</span>: <span class="s">"Ana"</span>,\n    <span class="f">"idade"</span>: <span class="n">16</span>,\n    <span class="f">"aprovada"</span>: <span class="k">true</span>\n  }\n}';
+    const X = '<span class="t">&lt;aluno&gt;</span>\n  <span class="t">&lt;nome&gt;</span><span class="s">Ana</span><span class="t">&lt;/nome&gt;</span>\n  <span class="t">&lt;idade&gt;</span><span class="n">16</span><span class="t">&lt;/idade&gt;</span>\n  <span class="t">&lt;aprovada&gt;</span><span class="k">true</span><span class="t">&lt;/aprovada&gt;</span>\n<span class="t">&lt;/aluno&gt;</span>';
+    const mostra = x => {
+      $("xC").innerHTML = x ? X : J; $("xJ").className = "btn " + (x ? "sec" : "on"); $("xX").className = "btn " + (x ? "on" : "sec");
+      $("xC").animate([{ opacity: 0, transform: "rotateY(30deg)" }, { opacity: 1, transform: "none" }], { duration: 450 });
+    };
+    $("xJ").onclick = e => { e.stopPropagation(); mostra(false); };
+    $("xX").onclick = e => { e.stopPropagation(); mostra(true); };
+    Deck.on("xml", { entra() { mostra(false); } });
+  })();
+
+  // ===== Código linha a linha (genérico) =====
+  function linhaALinha(id, exps) {
+    const sl = $(id), lns = sl.querySelectorAll(".ln"), ex = sl.querySelector(".exp"), [ant, prox] = sl.querySelectorAll(".nav .btn");
+    let i = -1;
+    const mostra = () => {
+      lns.forEach(l => l.classList.remove("ativa"));
+      if (i < 0) { sl.classList.remove("foco"); ex.innerHTML = '<span class="qtag">// clique em ▶</span><p>Vamos entender cada parte.</p>'; prox.textContent = "▶ próxima"; return; }
+      const [ls, t, p] = exps[i]; sl.classList.add("foco"); ls.forEach(n => lns[n].classList.add("ativa"));
+      ex.innerHTML = `<span class="qtag">// ${t}</span><p>${p}</p>`;
+      ex.querySelector("p").animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 350 });
+      prox.textContent = i === exps.length - 1 ? "✓ entendi!" : "▶ próxima";
+    };
+    prox.onclick = e => { e.stopPropagation(); if (i < exps.length - 1) { i++; mostra(); } else confete(...centro(prox)); };
+    ant.onclick = e => { e.stopPropagation(); if (i > -1) { i--; mostra(); } };
+    Deck.on(id, { entra() { i = -1; mostra(); } });
+  }
+  linhaALinha("codigo1", [
+    [[0], "importar", "Pegamos o <b>Flask</b> e o <b>jsonify</b>."],
+    [[1], "criar o app", "Nosso servidor nasce aqui."],
+    [[3, 4, 5, 6], "os dados", "Uma <b>lista</b> de alunos. Por enquanto fica na memória (banco de dados é na aula 8)."],
+    [[8, 9], "a rota", "Quando chegar um <b>GET /alunos</b>, roda a função <b>listar</b>."],
+    [[10], "a resposta", "<b>jsonify</b> transforma a lista em JSON e devolve com status <b>200</b>."],
+    [[12], "ligar", "<b>app.run</b> liga o servidor na porta 5000."]
+  ]);
+  linhaALinha("codigo2", [
+    [[0], "rota com id", "O <b>&lt;int:id&gt;</b> é um espaço: /alunos/<b>1</b>, /alunos/<b>2</b>… o número vira a variável <b>id</b>."],
+    [[1], "a função", "A função recebe esse <b>id</b>."],
+    [[2, 3], "procurar", "Passa aluno por aluno e compara o id."],
+    [[4], "achou!", "Devolve só aquele aluno em JSON → <b>200</b>."],
+    [[5], "não achou", "Devolve uma mensagem de erro com o status <b>404</b>. Uma API educada sempre avisa! 🙏"]
+  ]);
+
+  // ===== Simulador de API =====
+  (() => {
+    const alunos = [{ id: 1, nome: "Ana" }, { id: 2, nome: "Bruno" }];
+    const fmt = o => esc(JSON.stringify(o, null, 2));
+    const pede = u => {
+      let st = 200, corpo; const m = u.match(/^\/alunos\/(\d+)$/);
+      if (u === "/alunos") corpo = alunos;
+      else if (m) { corpo = alunos.find(a => a.id === +m[1]); if (!corpo) { st = 404; corpo = { erro: "não achei" }; } }
+      else { st = 404; corpo = "<!doctype html> … Not Found (essa rota não existe no app.py)"; }
+      const txt = typeof corpo === "string" ? esc(corpo) : fmt(corpo);
+      $("sR").innerHTML = `<span class="h">&gt; GET 127.0.0.1:5000${esc(u)}</span>\n\n<span class="${st === 200 ? "ok" : "er"}">HTTP ${st} ${st === 200 ? "OK" : "NOT FOUND"}</span>\n<span class="h">Content-Type: ${typeof corpo === "string" ? "text/html" : "application/json"}</span>\n\n${txt}`;
+      $("sR").animate([{ opacity: .3 }, { opacity: 1 }], { duration: 300 });
+    };
+    document.querySelectorAll("#sim .rt").forEach(b => b.onclick = e => { e.stopPropagation(); pede(b.dataset.u); });
+    $("sGo").onclick = e => { e.stopPropagation(); pede("/alunos/" + ($("sId").value.trim() || "0")); };
+    $("sId").addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") $("sGo").click(); });
+    Deck.on("sim", { entra() { $("sR").innerHTML = '<span class="h">// 127.0.0.1:5000 — clique numa rota</span>'; } });
+  })();
+
+  quizFinal([
+    ["O que é uma API?", ["Um tipo de computador", "O 'cardápio' de pedidos que um sistema atende", "Uma linguagem de programação", "Um navegador"], 1],
+    ["Qual URL segue o REST?", ["/listarProdutos", "/Produtos_Todos", "/produtos", "/pegar?produtos"], 2],
+    ["Em /alunos/<int:id>, o que é o id?", ["Um número que vem na URL", "A senha", "O método HTTP", "O nome do arquivo"], 0],
+    ["Não achei o aluno. Qual status devolver?", ["200", "201", "404", "500"], 2],
+    ["Qual formato venceu nas APIs modernas?", ["XML", "JSON", "PDF", "Word"], 1]
+  ], "Perfeito! Você já pensa como dev de API 🏆");
+</script>
+</body>
+</html>
