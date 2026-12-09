@@ -1,4 +1,4 @@
-# Aula 05 — Web Services e REST
+# Aula 05 — CRUD · Read (Flask + Firebird)
 
 Programação Web Back-end · prof.ª Lais Ribeiro Sinatra · DEV CODE
 
