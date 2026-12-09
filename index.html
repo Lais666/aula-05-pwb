@@ -80,17 +80,23 @@
   .lal .exp p { font:600 27px/1.4 var(--txt); margin:0 }
   .lal .nav { left:1040px; top:640px; display:flex; gap:12px }
 
-  /* Simulador */
-  #sim .rotas { left:96px; top:290px; width:520px; display:grid; gap:12px }
-  .rt { all:unset; cursor:pointer; background:var(--branco); border-radius:16px; padding:18px 22px; box-shadow:var(--sombra); font:700 26px var(--mono); display:flex; gap:14px; align-items:center; transition:transform .2s var(--mola) }
-  .rt:hover { transform:translateX(8px) }
-  .rt .tagm { font-size:20px }
-  #sim .resp { left:660px; top:290px; width:844px; height:540px; background:#1E1F22; border-radius:20px; padding:26px 32px; box-sizing:border-box; font:500 25px/1.55 var(--mono); color:#E8E8E8; white-space:pre; overflow:hidden }
+  /* Simulador CRUD */
+  #sim .painel { left:96px; top:270px; width:520px; display:grid; gap:14px; background:var(--branco); border-radius:22px; padding:22px; box-sizing:border-box; box-shadow:var(--sombra) }
+  #sim .mets { display:grid; grid-template-columns:repeat(4,1fr); gap:8px }
+  .mt { all:unset; cursor:pointer; text-align:center; padding:12px 0; border-radius:12px; font:800 20px var(--mono); color:var(--c); border:3px solid var(--c); transition:.2s var(--mola) }
+  .mt.on { background:var(--c); color:#fff; transform:scale(1.06) }
+  #sim .campo { display:flex; align-items:center; gap:10px; font:700 22px var(--mono) }
+  #sim .campo input { all:unset; flex:1; min-width:0; border-bottom:3px solid var(--acento); color:var(--acento); font:800 24px var(--mono); padding:4px }
+  #sim .campo.off { opacity:.3 }
+  #sim #cGo { justify-self:start }
+  #sim .dica { font:600 19px/1.3 var(--txt); color:var(--tinta2) }
+  #sim .estante { left:660px; top:270px; width:844px; height:230px; border-bottom:14px solid #8A5A2B; display:flex; align-items:flex-end; gap:10px; padding:0 16px; box-sizing:border-box }
+  .lv { width:86px; border-radius:8px 8px 2px 2px; color:#fff; font:800 16px/1.1 var(--txt); writing-mode:vertical-rl; transform:rotate(180deg); display:flex; align-items:center; justify-content:space-between; padding:12px 0; box-sizing:border-box; box-shadow:inset -6px 0 0 rgba(0,0,0,.18); transition:.4s var(--mola) }
+  .lv i { font-style:normal; font:800 15px var(--mono); opacity:.8 }
+  .lv.brilha { animation: brilho .9s }
+  @keyframes brilho { 0%,100%{filter:none} 40%{filter:brightness(1.5) drop-shadow(0 0 14px #FFC978)} }
+  #sim .resp { left:660px; top:530px; width:844px; height:330px; background:#1E1F22; border-radius:20px; padding:20px 28px; box-sizing:border-box; font:500 21px/1.45 var(--mono); color:#E8E8E8; white-space:pre; overflow:hidden }
   #sim .resp .ok { color:#9FE3A8; font-weight:800 } #sim .resp .er { color:#FF8A8F; font-weight:800 } #sim .resp .h { color:#8FD3FF }
-  #sim .meu { left:96px; top:640px; width:520px; display:flex; gap:10px; align-items:center; background:var(--branco); border-radius:16px; padding:14px 18px; box-shadow:var(--sombra); box-sizing:border-box; font:700 24px var(--mono) }
-  #sim .meu input { all:unset; width:80px; border-bottom:3px solid var(--acento); color:var(--acento); text-align:center; font:800 26px var(--mono) }
-  #sim .meu .btn { padding:12px 18px; font-size:20px; margin-left:auto }
-
   /* Prática */
   #pratica .passos { left:96px; top:280px; width:760px; display:grid; gap:12px }
   #pratica .passos .item { padding:12px 20px } #pratica .passos .item .bola { width:50px; height:50px; font-size:24px }
@@ -161,7 +167,7 @@
     <div class="grade4">
       <div class="card canto" data-s="1"><div class="icw" data-ic="conversa"></div><h3>Cliente-servidor</h3><p>Quem pede e quem responde ficam separados.</p></div>
       <div class="card canto" data-s="2"><div class="icw" data-ic="repete"></div><h3>Sem estado</h3><p>Cada pedido traz tudo que precisa. O garçom não "lembra" de você.</p></div>
-      <div class="card canto" data-s="3"><div class="icw" data-ic="pasta"></div><h3>Recursos</h3><p>Tudo é uma "coisa" com endereço: /alunos, /produtos.</p></div>
+      <div class="card canto" data-s="3"><div class="icw" data-ic="pasta"></div><h3>Recursos</h3><p>Tudo é uma "coisa" com endereço: /livros, /produtos.</p></div>
       <div class="card canto" data-s="4"><div class="icw" data-ic="selo"></div><h3>Padrão</h3><p>Usa os métodos HTTP e status certinhos.</p></div>
     </div>
     <div class="nota item" data-s="5"><div class="bola" style="background:#FFF1DC">🎓</div><div><b>Criado por Roy Fielding, em 2000</b><span>Não é uma linguagem nem um programa: é um <b>jeito combinado</b> de construir APIs. API que segue as regras = "RESTful".</span></div></div>
@@ -170,10 +176,10 @@
   <section class="slide" id="recursos" data-nome="Recursos">
     <header class="cab"><span class="cod">// 07 · recursos</span><h2 class="tit enx">Recurso = substantivo</h2></header>
     <ul class="lista">
-      <li data-s="1">📦 Recurso é a <b>coisa</b>: aluno, produto, pedido</li>
-      <li data-s="2">📍 Fica num endereço: <code>/alunos</code></li>
-      <li data-s="3">🔢 Um item específico: <code>/alunos/1</code></li>
-      <li data-s="4">🌳 Dentro de outro: <code>/alunos/1/notas</code></li>
+      <li data-s="1">📦 Recurso é a <b>coisa</b>: livro, autor, empréstimo</li>
+      <li data-s="2">📍 Fica num endereço: <code>/livros</code></li>
+      <li data-s="3">🔢 Um item específico: <code>/livros/1</code></li>
+      <li data-s="4">🌳 Dentro de outro: <code>/livros/1/autor</code></li>
       <li data-s="5">🚫 O verbo NÃO vai na URL: quem diz a ação é o <b>método</b></li>
     </ul>
     <figure class="foto zoom" style="margin:0;--d:300"><img src="img/placas.png" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="tag">endereços claros</span></figure>
@@ -190,11 +196,11 @@
   <section class="slide" id="tabela" data-nome="Método + URL">
     <header class="cab"><span class="cod">// 09 · semântica</span><h2 class="tit enx">Método + URL = ação</h2></header>
     <div class="tab" data-sem-clique>
-      <button class="ln2 m-get" data-i="0"><span class="tagm">GET</span>/alunos</button>
-      <button class="ln2 m-get" data-i="1"><span class="tagm">GET</span>/alunos/1</button>
-      <button class="ln2 m-post" data-i="2"><span class="tagm">POST</span>/alunos</button>
-      <button class="ln2 m-put" data-i="3"><span class="tagm">PUT</span>/alunos/1</button>
-      <button class="ln2 m-delete" data-i="4"><span class="tagm">DELETE</span>/alunos/1</button>
+      <button class="ln2 m-get" data-i="0"><span class="tagm">GET</span>/livros</button>
+      <button class="ln2 m-get" data-i="1"><span class="tagm">GET</span>/livros/1</button>
+      <button class="ln2 m-post" data-i="2"><span class="tagm">POST</span>/livros</button>
+      <button class="ln2 m-put" data-i="3"><span class="tagm">PUT</span>/livros/1</button>
+      <button class="ln2 m-delete" data-i="4"><span class="tagm">DELETE</span>/livros/1</button>
     </div>
     <div class="acao en" style="--d:300"><div class="emo" id="tE">👆</div><h3 id="tT">Clique numa linha</h3><p id="tP">A mesma URL faz coisas diferentes dependendo do método.</p></div>
   </section>
@@ -229,39 +235,54 @@
 
   <section class="slide lal" id="codigo1" data-nome="Primeira API">
     <header class="cab"><span class="cod">// 13 · app.py</span><h2 class="tit enx">Nossa primeira API</h2></header>
-<pre class="code en" style="--d:150"><span class="ln"><span class="k">from</span> flask <span class="k">import</span> Flask, jsonify</span><span class="ln">app = <span class="f">Flask</span>(__name__)</span><span class="ln"> </span><span class="ln">alunos = [</span><span class="ln">    {<span class="s">"id"</span>: <span class="n">1</span>, <span class="s">"nome"</span>: <span class="s">"Ana"</span>},</span><span class="ln">    {<span class="s">"id"</span>: <span class="n">2</span>, <span class="s">"nome"</span>: <span class="s">"Bruno"</span>}</span><span class="ln">]</span><span class="ln"> </span><span class="ln"><span class="f">@app.route</span>(<span class="s">"/alunos"</span>)</span><span class="ln"><span class="k">def</span> <span class="f">listar</span>():</span><span class="ln">    <span class="k">return</span> <span class="f">jsonify</span>(alunos)</span><span class="ln"> </span><span class="ln">app.<span class="f">run</span>(debug=<span class="k">True</span>)</span></pre>
+<pre class="code en" style="--d:150"><span class="ln"><span class="k">from</span> flask <span class="k">import</span> Flask, jsonify, request</span><span class="ln">app = <span class="f">Flask</span>(__name__)</span><span class="ln"> </span><span class="ln">livros = [</span><span class="ln">    {<span class="s">"id"</span>: <span class="n">1</span>, <span class="s">"titulo"</span>: <span class="s">"Dom Casmurro"</span>},</span><span class="ln">    {<span class="s">"id"</span>: <span class="n">2</span>, <span class="s">"titulo"</span>: <span class="s">"O Cortiço"</span>}</span><span class="ln">]</span><span class="ln"> </span><span class="ln"><span class="f">@app.route</span>(<span class="s">"/livros"</span>)</span><span class="ln"><span class="k">def</span> <span class="f">listar</span>():</span><span class="ln">    <span class="k">return</span> <span class="f">jsonify</span>(livros)</span><span class="ln"> </span><span class="ln">app.<span class="f">run</span>(debug=<span class="k">True</span>)</span></pre>
     <div class="exp en" style="--d:300"><span class="qtag">// clique em ▶</span><p>Vamos entender cada parte.</p></div>
     <div class="nav" data-sem-clique><button class="btn sec">◀</button><button class="btn">▶ próxima</button></div>
   </section>
 
   <section class="slide lal" id="codigo2" data-nome="Rota com id">
-    <header class="cab"><span class="cod">// 14 · /alunos/&lt;id&gt;</span><h2 class="tit enx">Buscando um aluno só</h2></header>
-<pre class="code en" style="--d:150"><span class="ln"><span class="f">@app.route</span>(<span class="s">"/alunos/&lt;int:id&gt;"</span>)</span><span class="ln"><span class="k">def</span> <span class="f">buscar</span>(id):</span><span class="ln">    <span class="k">for</span> a <span class="k">in</span> alunos:</span><span class="ln">        <span class="k">if</span> a[<span class="s">"id"</span>] == id:</span><span class="ln">            <span class="k">return</span> <span class="f">jsonify</span>(a)</span><span class="ln">    <span class="k">return</span> <span class="f">jsonify</span>({<span class="s">"erro"</span>: <span class="s">"não achei"</span>}), <span class="n">404</span></span></pre>
+    <header class="cab"><span class="cod">// 14 · /livros/&lt;id&gt;</span><h2 class="tit enx">Buscando um livro só</h2></header>
+<pre class="code en" style="--d:150"><span class="ln"><span class="f">@app.route</span>(<span class="s">"/livros/&lt;int:id&gt;"</span>)</span><span class="ln"><span class="k">def</span> <span class="f">buscar</span>(id):</span><span class="ln">    <span class="k">for</span> l <span class="k">in</span> livros:</span><span class="ln">        <span class="k">if</span> l[<span class="s">"id"</span>] == id:</span><span class="ln">            <span class="k">return</span> <span class="f">jsonify</span>(l)</span><span class="ln">    <span class="k">return</span> <span class="f">jsonify</span>({<span class="s">"erro"</span>: <span class="s">"não achei"</span>}), <span class="n">404</span></span></pre>
     <div class="exp en" style="--d:300"><span class="qtag">// clique em ▶</span><p>Agora a URL recebe um número!</p></div>
     <div class="nav" data-sem-clique><button class="btn sec">◀</button><button class="btn">▶ próxima</button></div>
   </section>
 
-  <section class="slide" id="sim" data-nome="Simulador de API">
-    <header class="cab"><span class="cod">// 15 · simulador</span><h2 class="tit enx">Teste a nossa API</h2></header>
-    <div class="rotas" data-sem-clique>
-      <button class="rt" data-u="/alunos"><span class="tagm m-get">GET</span>/alunos</button>
-      <button class="rt" data-u="/alunos/1"><span class="tagm m-get">GET</span>/alunos/1</button>
-      <button class="rt" data-u="/alunos/2"><span class="tagm m-get">GET</span>/alunos/2</button>
-      <button class="rt" data-u="/alunos/99"><span class="tagm m-get">GET</span>/alunos/99</button>
-      <button class="rt" data-u="/professores"><span class="tagm m-get">GET</span>/professores</button>
+  <section class="slide lal" id="codigo3" data-nome="Criar e editar">
+    <header class="cab"><span class="cod">// 15 · POST e PUT</span><h2 class="tit enx">Cadastrar e editar livro</h2></header>
+<pre class="code en" style="--d:150;font-size:22px"><span class="ln"><span class="f">@app.route</span>(<span class="s">"/livros"</span>, methods=[<span class="s">"POST"</span>])</span><span class="ln"><span class="k">def</span> <span class="f">criar</span>():</span><span class="ln">    novo = request.<span class="f">get_json</span>()</span><span class="ln">    livros.<span class="f">append</span>(novo)</span><span class="ln">    <span class="k">return</span> <span class="f">jsonify</span>(novo), <span class="n">201</span></span><span class="ln"> </span><span class="ln"><span class="f">@app.route</span>(<span class="s">"/livros/&lt;int:id&gt;"</span>, methods=[<span class="s">"PUT"</span>])</span><span class="ln"><span class="k">def</span> <span class="f">editar</span>(id):</span><span class="ln">    <span class="k">for</span> l <span class="k">in</span> livros:</span><span class="ln">        <span class="k">if</span> l[<span class="s">"id"</span>] == id:</span><span class="ln">            l.<span class="f">update</span>(request.<span class="f">get_json</span>())</span><span class="ln">            <span class="k">return</span> <span class="f">jsonify</span>(l)</span><span class="ln">    <span class="k">return</span> <span class="f">jsonify</span>({<span class="s">"erro"</span>: <span class="s">"não achei"</span>}), <span class="n">404</span></span></pre>
+    <div class="exp en" style="--d:300"><span class="qtag">// clique em ▶</span><p>Vamos entender cada parte.</p></div>
+    <div class="nav" data-sem-clique><button class="btn sec">◀</button><button class="btn">▶ próxima</button></div>
+  </section>
+
+  <section class="slide lal" id="codigo4" data-nome="Apagar">
+    <header class="cab"><span class="cod">// 16 · DELETE</span><h2 class="tit enx">Tirar livro da estante</h2></header>
+<pre class="code en" style="--d:150;font-size:22px"><span class="ln"><span class="f">@app.route</span>(<span class="s">"/livros/&lt;int:id&gt;"</span>, methods=[<span class="s">"DELETE"</span>])</span><span class="ln"><span class="k">def</span> <span class="f">apagar</span>(id):</span><span class="ln">    <span class="k">for</span> l <span class="k">in</span> livros:</span><span class="ln">        <span class="k">if</span> l[<span class="s">"id"</span>] == id:</span><span class="ln">            livros.<span class="f">remove</span>(l)</span><span class="ln">            <span class="k">return</span> <span class="f">jsonify</span>({<span class="s">"ok"</span>: <span class="s">"apagado"</span>})</span><span class="ln">    <span class="k">return</span> <span class="f">jsonify</span>({<span class="s">"erro"</span>: <span class="s">"não achei"</span>}), <span class="n">404</span></span></pre>
+    <div class="exp en" style="--d:300"><span class="qtag">// clique em ▶</span><p>Vamos entender cada parte.</p></div>
+    <div class="nav" data-sem-clique><button class="btn sec">◀</button><button class="btn">▶ próxima</button></div>
+  </section>
+
+  <section class="slide" id="sim" data-nome="CRUD da biblioteca">
+    <header class="cab"><span class="cod">// 17 · simulador CRUD</span><h2 class="tit enx">Brinque com a biblioteca</h2></header>
+    <div class="painel" data-sem-clique>
+      <div class="mets"><button class="mt m-get on" data-m="GET">GET</button><button class="mt m-post" data-m="POST">POST</button><button class="mt m-put" data-m="PUT">PUT</button><button class="mt m-delete" data-m="DELETE">DELETE</button></div>
+      <div class="campo">URL <b id="cUrl">/livros/</b><input id="cId" maxlength="3" placeholder="id"></div>
+      <div class="campo" id="cTitBox">título <input id="cTit" maxlength="22" placeholder="ex.: Iracema"></div>
+      <button class="btn" id="cGo">Enviar ▶</button>
+      <div class="dica" id="cDica">GET sem id = lista tudo</div>
     </div>
-    <div class="meu" data-sem-clique>/alunos/<input id="sId" value="1" maxlength="3"><button class="btn" id="sGo">Enviar ▶</button></div>
-    <div class="resp en" id="sR" style="--d:200"><span class="h">// 127.0.0.1:5000 — clique numa rota</span></div>
+    <div class="estante" id="est"></div>
+    <div class="resp" id="sR"></div>
+    <button class="btn sec" id="cReset" data-sem-clique style="position:absolute;left:96px;top:800px;font-size:20px;padding:10px 18px">↺ estante inicial</button>
   </section>
 
   <section class="slide" id="pratica" data-nome="Mão na massa">
     <header class="cab"><span class="cod">// 16 · mão na massa</span><h2 class="tit enx">Sua API no DEV CODE</h2></header>
     <div class="passos">
-      <div class="item" data-s="1"><div class="bola" style="background:#FBE4E5">1</div><div><b>Novo projeto Python</b><span>Nome: <code>api-alunos</code> · terminal: <code>pip install flask</code></span></div></div>
-      <div class="item" data-s="2"><div class="bola" style="background:#E0F3F4">2</div><div><b>Digite o app.py</b><span>A lista de alunos + rota <code>/alunos</code> (slide 13).</span></div></div>
+      <div class="item" data-s="1"><div class="bola" style="background:#FBE4E5">1</div><div><b>Novo projeto Python</b><span>Nome: <code>api-biblioteca</code> · terminal: <code>pip install flask</code></span></div></div>
+      <div class="item" data-s="2"><div class="bola" style="background:#E0F3F4">2</div><div><b>Digite o app.py</b><span>A estante de livros + rota <code>/livros</code> (slide 13).</span></div></div>
       <div class="item" data-s="3"><div class="bola" style="background:#FFF1DC">3</div><div><b>Adicione a rota com id</b><span>A função <code>buscar(id)</code> (slide 14).</span></div></div>
-      <div class="item" data-s="4"><div class="bola" style="background:#EEE">4</div><div><b>Teste no Cliente de API</b><span><code>GET 127.0.0.1:5000/alunos/1</code> → 200 · <code>/alunos/99</code> → 404</span></div></div>
-      <div class="item" data-s="5"><div class="bola" style="background:#E3F5EA">⭐</div><div><b>Desafio</b><span>Crie a rota <code>/cursos</code> com uma lista de 3 cursos.</span></div></div>
+      <div class="item" data-s="4"><div class="bola" style="background:#EEE">4</div><div><b>Teste no Cliente de API</b><span><code>GET 127.0.0.1:5000/livros/1</code> → 200 · <code>/livros/99</code> → 404</span></div></div>
+      <div class="item" data-s="5"><div class="bola" style="background:#E3F5EA">⭐</div><div><b>CRUD + desafio</b><span>Adicione POST, PUT e DELETE (slides 15 e 16). Desafio: campo <code>"autor"</code>.</span></div></div>
     </div>
     <figure class="foto zoom" style="margin:0;--d:200"><img src="img/api-pronta.png" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"></figure>
   </section>
@@ -277,7 +298,7 @@
 
   <section class="slide liso" id="fim" data-nome="Fim" data-sem-hud>
     <h1 class="mega"><span class="en">Sua API</span><br><span class="en destaque" style="--d:200" data-digita="está respondendo!" data-atraso="600"></span></h1>
-    <p class="sub en" style="--d:900">Próxima aula: <b>API completa</b> — criar, editar e apagar com POST, PUT e DELETE. ✍️</p>
+    <p class="sub en" style="--d:900">Próxima aula: <b>MVC</b> — organizar a biblioteca em pastas e camadas. 🗂️</p>
   </section>
 
 </div>
@@ -307,12 +328,12 @@
   // ===== Jogo URL do bem ou do mal =====
   (() => {
     const R = [
-      ["/alunos", 1, "Substantivo no plural, simples e claro. 😇"],
+      ["/livros", 1, "Substantivo no plural, simples e claro. 😇"],
       ["/pegarAlunos", 0, "Tem <b>verbo</b> na URL! Quem diz \"pegar\" é o método GET."],
-      ["/alunos/5", 1, "Um item pelo id. Perfeito! 😇"],
+      ["/livros/5", 1, "Um item pelo id. Perfeito! 😇"],
       ["/Produtos_Lista", 0, "Maiúsculas e underline atrapalham. Prefira <b>/produtos</b>."],
-      ["/alunos/5/notas", 1, "As notas <b>do</b> aluno 5. Hierarquia certinha! 😇"],
-      ["/deletar?id=5", 0, "Verbo na URL de novo! O certo é <b>DELETE /alunos/5</b>."]
+      ["/livros/5/autor", 1, "O autor <b>do</b> livro 5. Hierarquia certinha! 😇"],
+      ["/deletar?id=5", 0, "Verbo na URL de novo! O certo é <b>DELETE /livros/5</b>."]
     ];
     let i = 0, ac = 0, errou = false, trava = false;
     const mostra = () => {
@@ -331,7 +352,7 @@
 
   // ===== Tabela método + URL =====
   (() => {
-    const T = [["📋", "Listar todos", "Devolve a lista inteira de alunos."], ["🔎", "Ver um", "Devolve só o aluno de id 1."], ["➕", "Cadastrar", "Cria um aluno novo com os dados do body."], ["🔄", "Atualizar", "Troca os dados do aluno 1."], ["🗑️", "Apagar", "Remove o aluno 1."]];
+    const T = [["📋", "Listar todos", "Devolve a estante inteira de livros."], ["🔎", "Ver um", "Devolve só o livro de id 1."], ["➕", "Cadastrar", "Cadastra um livro novo com os dados do body."], ["🔄", "Atualizar", "Troca os dados do livro 1."], ["🗑️", "Apagar", "Tira o livro 1 da estante."]];
     document.querySelectorAll("#tabela .ln2").forEach(l => l.onclick = e => {
       e.stopPropagation(); const i = +l.dataset.i;
       document.querySelectorAll("#tabela .ln2").forEach(x => x.classList.remove("on")); l.classList.add("on");
@@ -343,8 +364,8 @@
 
   // ===== JSON x XML =====
   (() => {
-    const J = '{\n  <span class="f">"aluno"</span>: {\n    <span class="f">"nome"</span>: <span class="s">"Ana"</span>,\n    <span class="f">"idade"</span>: <span class="n">16</span>,\n    <span class="f">"aprovada"</span>: <span class="k">true</span>\n  }\n}';
-    const X = '<span class="t">&lt;aluno&gt;</span>\n  <span class="t">&lt;nome&gt;</span><span class="s">Ana</span><span class="t">&lt;/nome&gt;</span>\n  <span class="t">&lt;idade&gt;</span><span class="n">16</span><span class="t">&lt;/idade&gt;</span>\n  <span class="t">&lt;aprovada&gt;</span><span class="k">true</span><span class="t">&lt;/aprovada&gt;</span>\n<span class="t">&lt;/aluno&gt;</span>';
+    const J = '{\n  <span class="f">"livro"</span>: {\n    <span class="f">"titulo"</span>: <span class="s">"Dom Casmurro"</span>,\n    <span class="f">"ano"</span>: <span class="n">1899</span>,\n    <span class="f">"disponivel"</span>: <span class="k">true</span>\n  }\n}';
+    const X = '<span class="t">&lt;livro&gt;</span>\n  <span class="t">&lt;titulo&gt;</span><span class="s">Dom Casmurro</span><span class="t">&lt;/titulo&gt;</span>\n  <span class="t">&lt;ano&gt;</span><span class="n">1899</span><span class="t">&lt;/ano&gt;</span>\n  <span class="t">&lt;disponivel&gt;</span><span class="k">true</span><span class="t">&lt;/disponivel&gt;</span>\n<span class="t">&lt;/livro&gt;</span>';
     const mostra = x => {
       $("xC").innerHTML = x ? X : J; $("xJ").className = "btn " + (x ? "sec" : "on"); $("xX").className = "btn " + (x ? "on" : "sec");
       $("xC").animate([{ opacity: 0, transform: "rotateY(30deg)" }, { opacity: 1, transform: "none" }], { duration: 450 });
@@ -371,46 +392,100 @@
     Deck.on(id, { entra() { i = -1; mostra(); } });
   }
   linhaALinha("codigo1", [
-    [[0], "importar", "Pegamos o <b>Flask</b> e o <b>jsonify</b>."],
+    [[0], "importar", "Pegamos o <b>Flask</b>, o <b>jsonify</b> e o <b>request</b> (que lê o que o cliente mandou)."],
     [[1], "criar o app", "Nosso servidor nasce aqui."],
-    [[3, 4, 5, 6], "os dados", "Uma <b>lista</b> de alunos. Por enquanto fica na memória (banco de dados é na aula 8)."],
-    [[8, 9], "a rota", "Quando chegar um <b>GET /alunos</b>, roda a função <b>listar</b>."],
+    [[3, 4, 5, 6], "os dados", "Nossa <b>estante</b>: uma lista de livros. Por enquanto fica na memória (banco de dados é na aula 8)."],
+    [[8, 9], "a rota", "Quando chegar um <b>GET /livros</b>, roda a função <b>listar</b>."],
     [[10], "a resposta", "<b>jsonify</b> transforma a lista em JSON e devolve com status <b>200</b>."],
     [[12], "ligar", "<b>app.run</b> liga o servidor na porta 5000."]
   ]);
   linhaALinha("codigo2", [
-    [[0], "rota com id", "O <b>&lt;int:id&gt;</b> é um espaço: /alunos/<b>1</b>, /alunos/<b>2</b>… o número vira a variável <b>id</b>."],
+    [[0], "rota com id", "O <b>&lt;int:id&gt;</b> é um espaço: /livros/<b>1</b>, /livros/<b>2</b>… o número vira a variável <b>id</b>."],
     [[1], "a função", "A função recebe esse <b>id</b>."],
-    [[2, 3], "procurar", "Passa aluno por aluno e compara o id."],
-    [[4], "achou!", "Devolve só aquele aluno em JSON → <b>200</b>."],
+    [[2, 3], "procurar", "Passa livro por livro e compara o id."],
+    [[4], "achou!", "Devolve só aquele livro em JSON → <b>200</b>."],
     [[5], "não achou", "Devolve uma mensagem de erro com o status <b>404</b>. Uma API educada sempre avisa! 🙏"]
   ]);
 
-  // ===== Simulador de API =====
+  // ===== Simulador CRUD da biblioteca =====
   (() => {
-    const alunos = [{ id: 1, nome: "Ana" }, { id: 2, nome: "Bruno" }];
+    const INI = [{ id: 1, titulo: "Dom Casmurro" }, { id: 2, titulo: "O Cortiço" }, { id: 3, titulo: "Iracema" }];
+    const COR = ["#D7141D", "#0A8A94", "#C26A00", "#128A4A", "#5B3FA8", "#1E1F22", "#B8336A", "#2F6FB5"];
+    let livros, met = "GET";
+    const altura = t => 130 + (t.length * 7) % 80;
+    const desenha = (marca, tipo) => {
+      const est = $("est"); est.innerHTML = "";
+      if (!livros.length) est.innerHTML = '<div style="font:600 26px var(--txt);color:var(--tinta2);margin:auto">📭 estante vazia</div>';
+      livros.forEach(l => {
+        const d = document.createElement("div"); d.className = "lv"; d.style.background = COR[l.id % COR.length]; d.style.height = altura(l.titulo) + "px";
+        d.innerHTML = `<span>${esc(l.titulo)}</span><i>#${l.id}</i>`; est.appendChild(d);
+        if (l.id === marca) { d.classList.add("brilha"); if (tipo === "novo") d.animate([{ transform: "rotate(180deg) translateY(260px)", opacity: 0 }, { transform: "rotate(180deg)", opacity: 1 }], { duration: 600, easing: "cubic-bezier(.3,1.4,.5,1)" }); }
+      });
+    };
     const fmt = o => esc(JSON.stringify(o, null, 2));
-    const pede = u => {
-      let st = 200, corpo; const m = u.match(/^\/alunos\/(\d+)$/);
-      if (u === "/alunos") corpo = alunos;
-      else if (m) { corpo = alunos.find(a => a.id === +m[1]); if (!corpo) { st = 404; corpo = { erro: "não achei" }; } }
-      else { st = 404; corpo = "<!doctype html> … Not Found (essa rota não existe no app.py)"; }
-      const txt = typeof corpo === "string" ? esc(corpo) : fmt(corpo);
-      $("sR").innerHTML = `<span class="h">&gt; GET 127.0.0.1:5000${esc(u)}</span>\n\n<span class="${st === 200 ? "ok" : "er"}">HTTP ${st} ${st === 200 ? "OK" : "NOT FOUND"}</span>\n<span class="h">Content-Type: ${typeof corpo === "string" ? "text/html" : "application/json"}</span>\n\n${txt}`;
+    const resp = (req, body, st, corpo) => {
+      const ok = st < 400, nome = { 200: "OK", 201: "CREATED", 404: "NOT FOUND", 400: "BAD REQUEST" }[st];
+      $("sR").innerHTML = `<span class="h">&gt; ${esc(req)}</span>${body ? '\n<span class="h">  body: ' + esc(body) + "</span>" : ""}\n\n<span class="${ok ? "ok" : "er"}">HTTP ${st} ${nome}</span>\n${fmt(corpo)}`;
       $("sR").animate([{ opacity: .3 }, { opacity: 1 }], { duration: 300 });
     };
-    document.querySelectorAll("#sim .rt").forEach(b => b.onclick = e => { e.stopPropagation(); pede(b.dataset.u); });
-    $("sGo").onclick = e => { e.stopPropagation(); pede("/alunos/" + ($("sId").value.trim() || "0")); };
-    $("sId").addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") $("sGo").click(); });
-    Deck.on("sim", { entra() { $("sR").innerHTML = '<span class="h">// 127.0.0.1:5000 — clique numa rota</span>'; } });
+    const atualiza = () => {
+      document.querySelectorAll("#sim .mt").forEach(b => b.classList.toggle("on", b.dataset.m === met));
+      $("cTitBox").classList.toggle("off", !(met === "POST" || met === "PUT"));
+      $("cId").disabled = met === "POST"; $("cId").style.opacity = met === "POST" ? .3 : 1;
+      $("cUrl").textContent = met === "POST" ? "/livros" : "/livros/";
+      $("cDica").textContent = { GET: "GET sem id = lista tudo · com id = um livro", POST: "POST cria um livro novo (o id é automático)", PUT: "PUT troca o título do livro do id", DELETE: "DELETE tira o livro do id da estante" }[met];
+    };
+    const envia = () => {
+      const id = parseInt($("cId").value, 10), tit = $("cTit").value.trim(), achou = livros.find(l => l.id === id);
+      if (met === "GET") {
+        if (!$("cId").value.trim()) { resp("GET /livros", "", 200, livros); livros.forEach(l => 0); desenha(); document.querySelectorAll(".lv").forEach((d, i) => d.animate([{ transform: "rotate(180deg) translateY(0)" }, { transform: "rotate(180deg) translateY(18px)" }, { transform: "rotate(180deg)" }], { duration: 500, delay: i * 90 })); return; }
+        if (achou) { resp("GET /livros/" + id, "", 200, achou); desenha(id); } else resp("GET /livros/" + ($("cId").value || "?"), "", 404, { erro: "não achei" });
+      } else if (met === "POST") {
+        if (!tit) return resp("POST /livros", "{}", 400, { erro: "faltou o título" });
+        const novo = { id: livros.reduce((m, l) => Math.max(m, l.id), 0) + 1, titulo: tit };
+        if (livros.length >= 8) return resp("POST /livros", "", 400, { erro: "estante cheia! apague um livro" });
+        livros.push(novo); resp("POST /livros", JSON.stringify({ titulo: tit }), 201, novo); desenha(novo.id, "novo"); confete(...centro($("est")));
+      } else if (met === "PUT") {
+        if (!achou) return resp("PUT /livros/" + ($("cId").value || "?"), "", 404, { erro: "não achei" });
+        if (!tit) return resp("PUT /livros/" + id, "{}", 400, { erro: "faltou o título" });
+        achou.titulo = tit; resp("PUT /livros/" + id, JSON.stringify({ titulo: tit }), 200, achou); desenha(id);
+      } else {
+        if (!achou) return resp("DELETE /livros/" + ($("cId").value || "?"), "", 404, { erro: "não achei" });
+        const el = [...document.querySelectorAll(".lv")][livros.indexOf(achou)];
+        resp("DELETE /livros/" + id, "", 200, { ok: "apagado" });
+        livros = livros.filter(l => l !== achou);
+        el.animate([{ transform: "rotate(180deg)", opacity: 1 }, { transform: "rotate(200deg) translateY(-300px)", opacity: 0 }], { duration: 500, easing: "ease-in", fill: "forwards" }); setTimeout(() => desenha(), 520);
+      }
+    };
+    document.querySelectorAll("#sim .mt").forEach(b => b.onclick = e => { e.stopPropagation(); met = b.dataset.m; atualiza(); });
+    $("cGo").onclick = e => { e.stopPropagation(); envia(); };
+    ["cId", "cTit"].forEach(i => $(i).addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") envia(); }));
+    const inicia = () => { livros = INI.map(l => ({ ...l })); met = "GET"; $("cId").value = ""; $("cTit").value = ""; atualiza(); desenha(); $("sR").innerHTML = '<span class="h">// 127.0.0.1:5000 — escolha um método e clique em Enviar</span>'; };
+    $("cReset").onclick = e => { e.stopPropagation(); inicia(); };
+    Deck.on("sim", { entra: inicia });
   })();
+
+  linhaALinha("codigo3", [
+    [[0], "rota POST", "Mesma URL <b>/livros</b>, mas só para o método <b>POST</b>."],
+    [[2], "ler o body", "<b>request.get_json()</b> pega o livro que o cliente mandou."],
+    [[3, 4], "guardar e responder", "Coloca na estante e devolve com status <b>201 Created</b>. ✨"],
+    [[6, 7, 8, 9], "rota PUT", "Procura o livro pelo <b>id</b>…"],
+    [[10, 11], "atualizar", "<b>update</b> troca os dados e devolvemos o livro novo."],
+    [[12], "não achou", "Sem livro com esse id → <b>404</b>."]
+  ]);
+  linhaALinha("codigo4", [
+    [[0], "rota DELETE", "URL com <b>id</b> + método <b>DELETE</b>."],
+    [[2, 3], "procurar", "Igual ao buscar: livro por livro."],
+    [[4, 5], "apagar", "<b>remove</b> tira da lista e respondemos que deu certo."],
+    [[6], "não achou", "Nada para apagar → <b>404</b>."]
+  ]);
 
   quizFinal([
     ["O que é uma API?", ["Um tipo de computador", "O 'cardápio' de pedidos que um sistema atende", "Uma linguagem de programação", "Um navegador"], 1],
     ["Qual URL segue o REST?", ["/listarProdutos", "/Produtos_Todos", "/produtos", "/pegar?produtos"], 2],
-    ["Em /alunos/<int:id>, o que é o id?", ["Um número que vem na URL", "A senha", "O método HTTP", "O nome do arquivo"], 0],
-    ["Não achei o aluno. Qual status devolver?", ["200", "201", "404", "500"], 2],
-    ["Qual formato venceu nas APIs modernas?", ["XML", "JSON", "PDF", "Word"], 1]
+    ["Em /livros/<int:id>, o que é o id?", ["Um número que vem na URL", "A senha", "O método HTTP", "O nome do arquivo"], 0],
+    ["Não achei o livro. Qual status devolver?", ["200", "201", "404", "500"], 2],
+    ["Para CADASTRAR um livro novo, qual método?", ["GET", "POST", "DELETE", "PUT"], 1]
   ], "Perfeito! Você já pensa como dev de API 🏆");
 </script>
 </body>
