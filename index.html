@@ -4,103 +4,111 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Aula 05 — Web Services e REST | Programação Web Back-end</title>
+<title>Aula 05 — CRUD · Read | Programação Web Back-end</title>
 <link rel="stylesheet" href="deck/deck.css?v=2">
 <link rel="stylesheet" href="deck/comum.css?v=1">
 <style>
-  .dark { background:#1E1F22; color:#E8E8E8; border-radius:20px; padding:26px 32px; box-sizing:border-box; font:500 25px/1.6 var(--mono); box-shadow:var(--sombra); white-space:pre }
-  .dark .k { color:#FF8A8F } .dark .s { color:#9FE3A8 } .dark .f { color:#8FD3FF } .dark .n { color:#FFC978 } .dark .c { color:#7d8188 } .dark .t { color:#FFB4B7 }
-  .m-get{--c:#128A4A} .m-post{--c:#C26A00} .m-put{--c:#0A8A94} .m-delete{--c:#D7141D}
-  .tagm { display:inline-block; padding:4px 12px; border-radius:8px; background:var(--c); color:#fff; font:800 22px var(--mono) }
+  /* ===== Editor que digita ===== */
+  .dg .ed { left:96px; top:250px; width:1010px; height:600px; background:#1E1F22; border-radius:20px; box-shadow:var(--sombra); overflow:hidden; display:flex; flex-direction:column }
+  .dg .aba { flex:none; display:flex; align-items:center; gap:10px; padding:12px 20px; background:#2B2D31; color:#C9CCC5; font:700 18px var(--mono) }
+  .dg .aba i { width:12px; height:12px; border-radius:50%; background:#FF5F57; display:inline-block; box-shadow:20px 0 0 #FEBC2E, 40px 0 0 #28C840; margin-right:50px }
+  .dg .src { flex:1; margin:0; padding:18px 24px; overflow:auto; scroll-behavior:smooth; color:#E8E8E8; font:500 19px/1.55 var(--mono); white-space:pre }
+  .dg .src .novo { background:rgba(215,20,29,.22); border-radius:6px }
+  .cur { display:inline-block; width:10px; height:1.1em; vertical-align:-3px; background:#FF8A8F; animation:pisca 1s steps(2) infinite }
+  @keyframes pisca { 50% { opacity:0 } }
+  .src .k { color:#FF8A8F } .src .s { color:#9FE3A8 } .src .f { color:#8FD3FF } .src .n { color:#FFC978 } .src .c { color:#7d8188; font-style:italic } .src .t { color:#FFB4B7 } .src .j { color:#E5B8FF }
+  .dg .exp { left:1134px; top:250px; width:370px; min-height:370px; background:var(--branco); border-radius:22px; padding:26px; box-sizing:border-box; box-shadow:var(--sombra) }
+  .dg .exp h3 { font:400 38px/1.05 var(--tit); text-transform:uppercase; margin:8px 0 12px; color:var(--acento) }
+  .dg .exp p { font:500 23px/1.45 var(--txt); margin:0 }
+  .dg .exp code { font:700 20px var(--mono); background:var(--papel2); padding:1px 6px; border-radius:6px }
+  .dg .nav { left:1134px; top:660px; width:370px; display:flex; gap:10px; flex-wrap:wrap }
+  .dg .nav .btn { padding:14px 18px; font-size:20px }
+  .dg .barra { left:1134px; top:640px; width:370px; height:8px; background:var(--linha); border-radius:4px; overflow:hidden }
+  .dg .barra b { display:block; height:100%; width:0; background:var(--acento); transition:width .4s var(--ease) }
 
-  /* Web service */
-  #ws .foto { left:96px; top:290px; width:760px; height:520px }
-  #ws .lado { left:910px; top:290px; width:594px; display:grid; gap:16px }
+  /* CRUD */
+  #crud .letras { left:96px; top:290px; width:1408px; display:grid; grid-template-columns:repeat(4,1fr); gap:20px }
+  .lt { all:unset; cursor:pointer; background:var(--branco); border-radius:24px; box-shadow:var(--sombra); padding:26px; text-align:center; transition:transform .25s var(--mola); border-bottom:10px solid var(--c) }
+  .lt:hover, .lt.on { transform:translateY(-10px) }
+  .lt.on { outline:4px solid var(--c) }
+  .lt b { display:block; font:400 120px/1 var(--tit); color:var(--c) }
+  .lt span { font:800 26px var(--txt) }
+  #crud .det { left:96px; top:600px; width:1408px; min-height:200px; background:var(--tinta); color:#fff; border-radius:22px; padding:26px 32px; box-sizing:border-box; display:grid; grid-template-columns:1fr 1fr 1fr; gap:24px }
+  #crud .det small { display:block; font:700 16px var(--mono); color:#C9CCC5; margin-bottom:6px; text-transform:uppercase }
+  #crud .det div { font:700 26px/1.35 var(--txt) }
+  #crud .det code { font:700 24px var(--mono); color:#FFC978 }
 
-  /* Mapa de integrações */
-  #mapa .palco { left:96px; top:270px; width:900px; height:580px }
-  #mapa svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
-  #mapa .lin { stroke:var(--linha); stroke-width:5; stroke-dasharray:10 10; fill:none; transition:stroke .3s }
-  #mapa .lin.on { stroke:var(--acento); animation: corre .6s linear infinite }
-  @keyframes corre { to { stroke-dashoffset:-20 } }
-  #mapa .srv { position:absolute; left:360px; top:200px; width:180px; height:180px; border-radius:36px; background:var(--tinta); color:#fff; display:grid; place-items:center; text-align:center; font:400 30px/1 var(--tit); box-shadow:var(--sombra) }
-  #mapa .srv small { display:block; font:600 16px var(--mono); color:#C9CCC5; margin-top:6px }
-  .app { all:unset; position:absolute; cursor:pointer; width:130px; height:130px; border-radius:30px; background:var(--branco); box-shadow:var(--sombra); display:grid; place-items:center; font-size:62px; transition:transform .25s var(--mola) }
-  .app:hover, .app.on { transform:scale(1.12) }
-  .app.on { outline:4px solid var(--acento) }
-  #mapa .info { left:1040px; top:290px; width:464px; min-height:300px; background:var(--branco); border-radius:22px; padding:30px; box-sizing:border-box; box-shadow:var(--sombra) }
-  #mapa .info h3 { font:400 44px/1 var(--tit); text-transform:uppercase; margin:0 0 12px; color:var(--acento) }
-  #mapa .info p { font:500 24px/1.45 var(--txt); margin:0 }
-  #mapa .info code { display:block; margin-top:16px; font:700 20px var(--mono); background:var(--papel2); padding:10px 14px; border-radius:10px; white-space:normal; word-break:break-all }
+  /* Banco */
+  #banco .foto { left:1100px; top:280px; width:404px; height:303px }
+  #banco .grid { left:96px; top:290px; width:960px; border-radius:20px; overflow:hidden; box-shadow:var(--sombra); background:var(--branco) }
+  #banco table { width:100%; border-collapse:collapse; font:600 22px var(--txt) }
+  #banco th { cursor:pointer; background:var(--tinta); color:#fff; padding:14px 16px; font:800 18px var(--mono); text-align:left; transition:.2s }
+  #banco td { padding:14px 16px; border-bottom:1px solid var(--linha); transition:.25s; cursor:pointer }
+  #banco th.on { background:var(--acento) }
+  #banco td.on { background:#FBE4E5 }
+  #banco tr.on td { background:#E0F3F4 }
+  #banco .dica { left:96px; top:620px; width:960px; min-height:150px; background:var(--branco); border-radius:20px; padding:22px 28px; box-sizing:border-box; box-shadow:var(--sombra); font:500 25px/1.45 var(--txt) }
+  #banco .dica b { color:var(--acento) }
 
-  /* REST */
-  #rest .grade4 { left:96px; top:300px; width:1408px }
-  #rest .card h3 { font-size:28px } #rest .card p { font-size:22px }
-  #rest .nota { left:96px; top:720px; width:1408px }
+  /* Tupla */
+  #tupla .tp { left:96px; top:320px; width:1408px; display:flex; justify-content:center; align-items:center; gap:10px; font:800 38px var(--mono) }
+  #tupla .pc { position:relative; padding:20px 22px; border-radius:16px; background:var(--branco); box-shadow:var(--sombra); transition:.3s var(--mola) }
+  #tupla .pc small { position:absolute; left:0; right:0; top:-34px; text-align:center; font:800 20px var(--mono); color:var(--tinta2) }
+  #tupla .pc.on { background:var(--acento); color:#fff; transform:scale(1.12) }
+  #tupla .bts { left:96px; top:480px; width:1408px; display:flex; justify-content:center; gap:16px }
+  #tupla .bts .btn { font:800 28px var(--mono) }
+  #tupla .res { left:96px; top:600px; width:1408px; text-align:center; font:600 32px/1.4 var(--txt); min-height:100px }
+  #tupla .res code { font:800 32px var(--mono); color:var(--acento) }
 
-  /* Recursos */
-  #recursos .foto { left:1100px; top:290px; width:404px; height:303px }
-  #recursos .lista { left:96px; top:300px; width:960px }
-  #recursos .lista li { font-size:30px }
-  #recursos .lista code { font:700 28px var(--mono); color:var(--acento) }
+  /* Cursor */
+  #cursor .lado { left:96px; top:300px; width:1408px; display:grid; grid-template-columns:repeat(3,1fr); gap:24px }
 
-  /* Jogo URL */
-  #jogourl .url { left:96px; top:300px; width:1408px; height:130px; border-radius:65px; background:var(--branco); box-shadow:var(--sombra); display:flex; align-items:center; justify-content:center; font:700 50px var(--mono); }
-  #jogourl .bts { left:96px; top:470px; width:1408px; display:grid; grid-template-columns:1fr 1fr; gap:24px }
-  .bj { all:unset; cursor:pointer; text-align:center; padding:30px 0; border-radius:22px; font:800 40px var(--txt); color:#fff; transition:transform .2s var(--mola) }
-  .bj:hover { transform:translateY(-6px) }
-  .bj.bom { background:var(--ok) } .bj.mau { background:var(--acento) }
-  .bj.x { animation:treme .45s; opacity:.5 }
-  #jogourl .fb { left:96px; top:640px; width:1408px; font:600 30px/1.4 var(--txt); min-height:90px; text-align:center }
-  #jogourl .placar { left:96px; top:800px; width:1408px; text-align:center; font:700 26px var(--mono); color:var(--tinta2) }
+  /* Pastas */
+  #pastas .arv { left:96px; top:290px; width:620px; background:#1E1F22; color:#E8E8E8; border-radius:20px; padding:26px 30px; box-sizing:border-box; font:600 28px/1.9 var(--mono); box-shadow:var(--sombra) }
+  .ar { all:unset; cursor:pointer; display:block; border-radius:8px; padding:0 10px; transition:.2s }
+  .ar:hover, .ar.on { background:rgba(215,20,29,.35) }
+  #pastas .info { left:760px; top:290px; width:744px; min-height:300px; background:var(--branco); border-radius:22px; padding:30px; box-sizing:border-box; box-shadow:var(--sombra) }
+  #pastas .info h3 { font:400 46px/1 var(--tit); text-transform:uppercase; color:var(--acento); margin:0 0 14px }
+  #pastas .info p { font:500 26px/1.45 var(--txt); margin:0 }
 
-  /* Tabela método+URL */
-  #tabela .tab { left:96px; top:290px; width:960px; display:grid; gap:12px }
-  .ln2 { all:unset; cursor:pointer; display:grid; grid-template-columns:150px 1fr; align-items:center; gap:20px; background:var(--branco); border-radius:16px; padding:16px 22px; box-shadow:var(--sombra); font:700 28px var(--mono); transition:.25s var(--ease) }
-  .ln2:hover, .ln2.on { transform:translateX(10px); outline:4px solid var(--c) }
-  .ln2 .tagm { text-align:center; font-size:24px }
-  #tabela .acao { left:1100px; top:290px; width:404px; min-height:330px; background:var(--tinta); color:#fff; border-radius:22px; padding:30px; box-sizing:border-box }
-  #tabela .acao .emo { font-size:80px }
-  #tabela .acao h3 { font:400 46px/1.05 var(--tit); text-transform:uppercase; margin:10px 0 }
-  #tabela .acao p { font:500 24px/1.4 var(--txt); color:#C9CCC5; margin:0 }
+  /* Terminal pip */
+  #pip .term2 { left:96px; top:290px; width:900px; height:300px; background:#1E1F22; color:#E8E8E8; border-radius:20px; padding:26px 30px; box-sizing:border-box; font:600 28px/1.7 var(--mono); white-space:pre; box-shadow:var(--sombra) }
+  #pip .term2 .p { color:#9FE3A8 } #pip .term2 .o { color:#7d8188 }
+  #pip .lado { left:1040px; top:290px; width:464px; display:grid; gap:16px }
+  #pip #pB { position:absolute; left:96px; top:620px }
 
-  /* JSON x XML */
-  #xml .dark { left:96px; top:290px; width:880px; height:480px; font-size:28px; line-height:1.6; transition:opacity .3s }
-  #xml .lado { left:1020px; top:290px; width:484px; display:grid; gap:16px }
-  #xml .tgl { left:96px; top:790px; display:flex; gap:14px }
-  #xml .tgl .btn.on { outline:4px solid var(--tinta); outline-offset:3px }
+  /* Simulador */
+  #sim .db { left:96px; top:260px; width:560px; background:var(--branco); border-radius:20px; box-shadow:var(--sombra); padding:18px; box-sizing:border-box }
+  #sim .db h4 { margin:0 0 10px; font:800 18px var(--mono); color:var(--tinta2) }
+  #sim .db table { width:100%; border-collapse:collapse; font:600 16px var(--mono); table-layout:fixed }
+  #sim .db th { background:#2B2D31; color:#fff; padding:6px 8px; text-align:left; font-size:14px }
+  #sim .db th:first-child { width:38px } #sim .db th:last-child { width:56px }
+  #sim .db td { padding:6px 8px; border-bottom:1px solid var(--linha); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  #sim .db tr.nv td { animation:entra 1.2s }
+  @keyframes entra { from { background:#FFE7A8 } }
+  #sim .ins { margin-top:12px; display:grid; grid-template-columns:1.4fr 1.2fr .6fr; gap:8px }
+  #sim .ins input { all:unset; border:2px solid var(--linha); border-radius:10px; padding:8px 10px; font:600 17px var(--txt); background:#fff; min-width:0 }
+  #sim .ins .btn { grid-column:1/-1; padding:10px; font-size:18px; text-align:center }
+  #sim .sql { margin-top:10px; font:700 15px/1.4 var(--mono); color:#0A8A94; min-height:60px; white-space:pre-wrap }
+  #sim .nav2 { left:690px; top:260px; width:814px; height:560px; background:#fff; border-radius:20px; box-shadow:var(--sombra); overflow:hidden; display:flex; flex-direction:column }
+  #sim .barraNav { flex:none; display:flex; align-items:center; gap:10px; padding:10px 14px; background:#E8E8E4 }
+  #sim .barraNav .url { flex:1; background:#fff; border-radius:20px; padding:8px 16px; font:600 18px var(--mono) }
+  #sim .barraNav .btn { padding:8px 16px; font-size:18px }
+  #sim .pg { flex:1; overflow:auto }
+  #sim .log { left:690px; top:834px; width:814px; font:700 17px var(--mono); color:var(--tinta2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  /* o site renderizado = mesmo styles.css da aula */
+  .site { font-family: Arial, sans-serif; background:#f4f4f4; color:#333; min-height:100% }
+  .site header { background:#2c3e50; color:#fff; padding:14px; text-align:center } .site header h1 { margin:0; font-size:28px }
+  .site main { padding:10px 22px } .site h2 { color:#2c3e50; margin:8px 0 12px; font-size:24px }
+  .site table { width:100%; border-collapse:collapse; background:#fff; font-size:17px }
+  .site th, .site td { padding:9px; border-bottom:1px solid #ddd; text-align:left }
+  .site th { background:#2c3e50; color:#fff } .site tr:hover td { background:#f1f1f1 }
+  .site.cru, .site.cru * { all:revert; font-family:'Times New Roman', serif }
 
-  /* Código linha a linha */
-  .lal .code { left:96px; top:260px; width:1010px; font-size:24px; line-height:1.5 }
-  .lal .ln { display:block; padding:0 10px; border-radius:8px; transition:background .3s, opacity .3s }
-  .lal.foco .ln { opacity:.35 }
-  .lal .ln.ativa { opacity:1 !important; background:rgba(215,20,29,.2) }
-  .lal .exp { left:1134px; top:260px; width:370px; min-height:330px; background:var(--branco); border-radius:22px; padding:30px; box-sizing:border-box; box-shadow:var(--sombra) }
-  .lal .exp .qtag { display:block; margin-bottom:12px }
-  .lal .exp p { font:600 25px/1.4 var(--txt); margin:0 }
-  .lal .nav { left:1134px; top:640px; display:flex; gap:12px }
-
-  /* Simulador CRUD */
-  #sim .painel { left:96px; top:270px; width:520px; display:grid; gap:12px; background:var(--branco); border-radius:22px; padding:22px; box-sizing:border-box; box-shadow:var(--sombra) }
-  #sim .mets { display:grid; grid-template-columns:repeat(4,1fr); gap:8px }
-  .mt { all:unset; cursor:pointer; text-align:center; padding:12px 0; border-radius:12px; font:800 20px var(--mono); color:var(--c); border:3px solid var(--c); transition:.2s var(--mola) }
-  .mt.on { background:var(--c); color:#fff; transform:scale(1.06) }
-  #sim .campo { display:flex; align-items:center; gap:10px; font:700 22px var(--mono) }
-  #sim .campo input { all:unset; flex:1; min-width:0; border-bottom:3px solid var(--acento); color:var(--acento); font:800 24px var(--mono); padding:4px }
-  #sim .campos { display:grid; gap:10px } #sim .campos.off { opacity:.3 } #sim .campos .campo { font-size:19px }
-  #sim #cGo { justify-self:start }
-  #sim .dica { font:600 19px/1.3 var(--txt); color:var(--tinta2) }
-  #sim .estante { left:660px; top:270px; width:844px; height:230px; border-bottom:14px solid #8A5A2B; display:flex; align-items:flex-end; gap:10px; padding:0 16px; box-sizing:border-box }
-  .lv { width:86px; border-radius:8px 8px 2px 2px; color:#fff; font:800 16px/1.1 var(--txt); writing-mode:vertical-rl; transform:rotate(180deg); display:flex; align-items:center; justify-content:space-between; padding:12px 0; box-sizing:border-box; box-shadow:inset -6px 0 0 rgba(0,0,0,.18); transition:.4s var(--mola) }
-  .lv i { font-style:normal; font:800 15px var(--mono); opacity:.8 }
-  .lv.brilha { animation: brilho .9s }
-  @keyframes brilho { 0%,100%{filter:none} 40%{filter:brightness(1.5) drop-shadow(0 0 14px #FFC978)} }
-  #sim .resp { left:660px; top:530px; width:844px; height:330px; background:#1E1F22; border-radius:20px; padding:20px 28px; box-sizing:border-box; font:500 21px/1.45 var(--mono); color:#E8E8E8; white-space:pre; overflow:hidden }
-  #sim .resp .ok { color:#9FE3A8; font-weight:800 } #sim .resp .er { color:#FF8A8F; font-weight:800 } #sim .resp .h { color:#8FD3FF }
   /* Prática */
-  #pratica .passos { left:96px; top:280px; width:760px; display:grid; gap:12px }
+  #pratica .passos { left:96px; top:280px; width:840px; display:grid; gap:12px }
   #pratica .passos .item { padding:12px 20px } #pratica .passos .item .bola { width:50px; height:50px; font-size:24px }
-  #pratica .foto { left:900px; top:280px; width:604px; height:453px }
+  #pratica .foto { left:980px; top:280px; width:524px; height:393px }
 </style>
 </head>
 <body data-titulo="Programação Web Back-end · Aula 05" data-tema="papel">
@@ -109,189 +117,170 @@
   <section class="slide liso" id="capa" data-nome="Capa" data-sem-hud>
     <img class="bg-img" src="img/capa.png" alt="" onerror="this.remove()">
     <div class="veu"></div>
-    <div class="olho en" style="--d:100">// AULA 05 · PROGRAMAÇÃO WEB BACK-END</div>
-    <h1 class="mega"><span class="en" style="--d:200" data-scr>SUA PRIMEIRA</span><span class="en destaque" style="--d:380">API REST</span></h1>
-    <p class="sub en" style="--d:600"><b>Web Services</b>, regras do REST e um servidor que responde em JSON.</p>
+    <div class="olho en" style="--d:100">// AULA 05 · CRUD · READ</div>
+    <h1 class="mega"><span class="en" style="--d:200" data-scr>LENDO OS LIVROS</span><span class="en destaque" style="--d:380">DO BANCO</span></h1>
+    <p class="sub en" style="--d:600"><b>Flask + Firebird</b>: a biblioteca mostrando seus livros numa página HTML.</p>
     <div class="term en term-cursor" style="--d:800">&gt; prof.ª Lais Ribeiro Sinatra · DEV CODE</div>
   </section>
 
   <section class="slide quizslide" id="revisao" data-nome="Revisão">
-    <span class="qtag en">// LEMBRA DA AULA 04?</span>
-    <div class="qpergunta en" style="--d:100">No Flask, quem transforma<br>um dict em <span class="destaque">JSON</span>?</div>
-    <div class="quiz en" style="--d:250" data-certa="2" data-explica="#rvE">
-      <button class="op"><span class="l">A</span>print()</button>
-      <button class="op"><span class="l">B</span>app.run()</button>
-      <button class="op"><span class="l">C</span>jsonify()</button>
+    <span class="qtag en">// LEMBRA DO FLASK?</span>
+    <div class="qpergunta en" style="--d:100">Qual função do Flask devolve<br>uma <span class="destaque">página HTML</span> da pasta templates?</div>
+    <div class="quiz en" style="--d:250" data-certa="1" data-explica="#rvE">
+      <button class="op"><span class="l">A</span>jsonify()</button>
+      <button class="op"><span class="l">B</span>render_template()</button>
+      <button class="op"><span class="l">C</span>print()</button>
     </div>
-    <div class="explica" id="rvE">Isso! Hoje o <b>jsonify</b> vai virar o coração da nossa primeira API. ❤️</div>
+    <div class="explica" id="rvE">Isso! Hoje o <b>render_template</b> vai mostrar os livros que vêm do <b>banco</b>. 📚</div>
   </section>
 
   <section class="slide" id="roteiro" data-nome="Roteiro">
     <header class="cab"><span class="cod">// 03 · roteiro</span><h2 class="tit enx">O plano de hoje</h2></header>
     <div class="grade4" style="left:96px;top:320px;width:1408px">
-      <div class="card canto pop" style="--d:100"><div class="icw" data-ic="nuvem"></div><h3>Web Service</h3><p>Sistemas conversando.</p></div>
-      <div class="card canto pop" style="--d:250"><div class="icw" data-ic="livro"></div><h3>REST</h3><p>As regras de boas maneiras.</p></div>
-      <div class="card canto pop" style="--d:400"><div class="icw" data-ic="seta"></div><h3>URLs</h3><p>Do bem e do mal.</p></div>
-      <div class="card canto pop" style="--d:550"><div class="icw" data-ic="foguete"></div><h3>1ª API</h3><p>Flask + jsonify.</p></div>
+      <div class="card canto pop" style="--d:100"><div class="icw" data-ic="banco"></div><h3>Banco</h3><p>Criar a tabela LIVROS.</p></div>
+      <div class="card canto pop" style="--d:250"><div class="icw" data-ic="codigo"></div><h3>app.py</h3><p>Conectar e fazer o SELECT.</p></div>
+      <div class="card canto pop" style="--d:400"><div class="icw" data-ic="pasta"></div><h3>livros.html</h3><p>A tabela na página.</p></div>
+      <div class="card canto pop" style="--d:550"><div class="icw" data-ic="caneta"></div><h3>styles.css</h3><p>Deixar bonito.</p></div>
     </div>
-    <div class="chip en" style="position:absolute;left:96px;top:760px;--d:700">🗺️ mapa de apps · 😇😈 jogo das URLs · 🧪 simulador de API</div>
+    <div class="chip en" style="position:absolute;left:96px;top:760px;--d:700">⌨️ todo código aparece <b>digitado</b>, passo a passo · 🧪 simulador banco → site</div>
   </section>
 
-  <section class="slide" id="ws" data-nome="Web Service">
-    <header class="cab"><span class="cod">// 04 · definição</span><h2 class="tit enx">Web Service = balcão de atendimento</h2></header>
-    <figure class="foto zoom" style="margin:0"><img src="img/cardapio.png" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="tag">só se pede o que está no cardápio</span></figure>
+  <section class="slide" id="crud" data-nome="CRUD">
+    <header class="cab"><span class="cod">// 04 · CRUD</span><h2 class="tit enx">As 4 coisas que todo sistema faz</h2></header>
+    <div class="letras" data-sem-clique>
+      <button class="lt" data-i="0" style="--c:#128A4A"><b>C</b><span>Create · criar</span></button>
+      <button class="lt on" data-i="1" style="--c:#2F6FB5"><b>R</b><span>Read · ler</span></button>
+      <button class="lt" data-i="2" style="--c:#C26A00"><b>U</b><span>Update · editar</span></button>
+      <button class="lt" data-i="3" style="--c:#D7141D"><b>D</b><span>Delete · excluir</span></button>
+    </div>
+    <div class="det en" style="--d:300"><div><small>no banco (SQL)</small><code id="cS"></code></div><div><small>na biblioteca</small><span id="cB"></span></div><div><small>aula</small><span id="cA"></span></div></div>
+  </section>
+
+  <section class="slide" id="banco" data-nome="Tabela">
+    <header class="cab"><span class="cod">// 05 · banco de dados</span><h2 class="tit enx">Tabela = gaveta de fichas</h2></header>
+    <div class="grid en" data-sem-clique style="--d:150">
+      <table><thead><tr><th data-c="0">ID_LIVRO</th><th data-c="1">TITULO</th><th data-c="2">AUTOR</th><th data-c="3">ANO_PUBLICACAO</th></tr></thead>
+      <tbody><tr><td>1</td><td>Jogador Número 1</td><td>Ernest Cline</td><td>2011</td></tr><tr><td>2</td><td>Divergente</td><td>Veronica Roth</td><td>2011</td></tr><tr><td>3</td><td>Aurora Rising</td><td>Amie Kaufman e Jay Kristoff</td><td>2019</td></tr></tbody></table>
+    </div>
+    <div class="dica en" id="bD" style="--d:300">👆 Clique no <b>nome de uma coluna</b> ou numa <b>linha</b>.</div>
+    <figure class="foto zoom" style="margin:0;--d:300"><img src="img/arquivo.png" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="tag">o banco guarda tudo</span></figure>
+  </section>
+
+  <section class="slide dg" id="sqlTab" data-nome="CREATE TABLE">
+    <header class="cab"><span class="cod">// 06 · banco.sql</span><h2 class="tit enx">Criando a tabela LIVROS</h2></header>
+    <div class="ed en" data-sem-clique><div class="aba"><i></i>🗄️ banco.sql · Firebird</div><pre class="src"></pre></div>
+    <div class="exp en" style="--d:200"></div><div class="barra"><b></b></div>
+    <div class="nav" data-sem-clique><button class="btn sec">◀</button><button class="btn">▶ digitar</button><button class="btn sec">⏩ tudo</button></div>
+  </section>
+
+  <section class="slide quizslide" id="quizTipo" data-nome="Quiz tipos">
+    <span class="qtag en">// QUIZ 1</span>
+    <div class="qpergunta en" style="--d:100">O ano <span class="destaque">2011</span> fica melhor<br>em qual tipo de coluna?</div>
+    <div class="quiz en" style="--d:250" data-certa="0" data-explica="#qtE">
+      <button class="op"><span class="l">A</span>INTEGER (número inteiro)</button>
+      <button class="op"><span class="l">B</span>VARCHAR(100) (texto)</button>
+      <button class="op"><span class="l">C</span>Tanto faz</button>
+    </div>
+    <div class="explica" id="qtE">Ano é número! Com <b>INTEGER</b> dá para ordenar e comparar: livros depois de 2015… 🔢</div>
+  </section>
+
+  <section class="slide" id="pip" data-nome="Instalar">
+    <header class="cab"><span class="cod">// 08 · terminal</span><h2 class="tit enx">Instalando as bibliotecas</h2></header>
+    <div class="term2 en" id="pT" style="--d:150"></div>
+    <button class="btn" id="pB" data-sem-clique>▶ digitar no terminal</button>
     <div class="lado">
-      <div class="item" data-s="1"><div class="bola" style="background:#FBE4E5">🤝</div><div><b>Web Service</b><span>Um programa que fica na internet <b>esperando pedidos</b> de outros programas.</span></div></div>
-      <div class="item" data-s="2"><div class="bola" style="background:#E0F3F4">🔌</div><div><b>API</b><span>O <b>cardápio</b> dele: a lista de pedidos que ele sabe atender e como pedir.</span></div></div>
-      <div class="item" data-s="3"><div class="bola" style="background:#FFF1DC">🧩</div><div><b>Integração</b><span>Apps diferentes (celular, site, outro sistema) usando o <b>mesmo</b> back-end.</span></div></div>
+      <div class="item" data-s="1"><div class="bola" style="background:#FBE4E5">🌶️</div><div><b>flask</b><span>O framework que cria as rotas e as páginas.</span></div></div>
+      <div class="item" data-s="2"><div class="bola" style="background:#E0F3F4">🔥</div><div><b>fdb</b><span>A "ponte" entre o Python e o banco <b>Firebird</b>.</span></div></div>
+      <div class="item" data-s="3"><div class="bola" style="background:#FFF1DC">💡</div><div><b>No DEV CODE / PyCharm</b><span>Use o <b>terminal</b> do próprio projeto.</span></div></div>
     </div>
   </section>
 
-  <section class="slide" id="mapa" data-nome="APIs no dia a dia">
-    <img class="bg-img" src="img/integracoes.png" alt="" style="opacity:.14" onerror="this.remove()">
-    <header class="cab"><span class="cod">// 05 · dia a dia</span><h2 class="tit enx">Você usa APIs o dia todo</h2></header>
-    <div class="palco en" data-sem-clique style="--d:150">
-      <svg viewBox="0 0 900 580"><path class="lin" d="M450 290 L120 90"/><path class="lin" d="M450 290 L780 90"/><path class="lin" d="M450 290 L80 470"/><path class="lin" d="M450 290 L820 470"/><path class="lin" d="M450 290 L450 520"/></svg>
-      <div class="srv">APIs<small>back-ends</small></div>
-      <button class="app" data-i="0" style="left:55px;top:25px">🌦️</button>
-      <button class="app" data-i="1" style="left:715px;top:25px">🍔</button>
-      <button class="app" data-i="2" style="left:15px;top:405px">🗺️</button>
-      <button class="app" data-i="3" style="left:755px;top:405px">💸</button>
-      <button class="app" data-i="4" style="left:385px;top:455px">🔐</button>
-    </div>
-    <div class="info en" style="--d:300"><h3 id="mT">Toque num app</h3><p id="mP">Cada um deles conversa com APIs o tempo todo.</p><code id="mC" style="display:none"></code></div>
-  </section>
-
-  <section class="slide" id="rest" data-nome="REST">
-    <header class="cab"><span class="cod">// 06 · REST</span><h2 class="tit enx">REST = regras de boas maneiras</h2></header>
-    <div class="grade4">
-      <div class="card canto" data-s="1"><div class="icw" data-ic="conversa"></div><h3>Cliente-servidor</h3><p>Quem pede e quem responde ficam separados.</p></div>
-      <div class="card canto" data-s="2"><div class="icw" data-ic="repete"></div><h3>Sem estado</h3><p>Cada pedido traz tudo que precisa. O garçom não "lembra" de você.</p></div>
-      <div class="card canto" data-s="3"><div class="icw" data-ic="pasta"></div><h3>Recursos</h3><p>Tudo é uma "coisa" com endereço: /livros, /produtos.</p></div>
-      <div class="card canto" data-s="4"><div class="icw" data-ic="selo"></div><h3>Padrão</h3><p>Usa os métodos HTTP e status certinhos.</p></div>
-    </div>
-    <div class="nota item" data-s="5"><div class="bola" style="background:#FFF1DC">🎓</div><div><b>Criado por Roy Fielding, em 2000</b><span>Não é uma linguagem nem um programa: é um <b>jeito combinado</b> de construir APIs. API que segue as regras = "RESTful".</span></div></div>
-  </section>
-
-  <section class="slide" id="recursos" data-nome="Recursos">
-    <header class="cab"><span class="cod">// 07 · recursos</span><h2 class="tit enx">Recurso = substantivo</h2></header>
-    <ul class="lista">
-      <li data-s="1">📦 Recurso é a <b>coisa</b>: livro, autor, empréstimo</li>
-      <li data-s="2">📍 Fica num endereço: <code>/livros</code></li>
-      <li data-s="3">🔢 Um item específico: <code>/livros/1</code></li>
-      <li data-s="4">🌳 Dentro de outro: <code>/livros/1/autor</code></li>
-      <li data-s="5">🚫 O verbo NÃO vai na URL: quem diz a ação é o <b>método</b></li>
-    </ul>
-    <figure class="foto zoom" style="margin:0;--d:300"><img src="img/placas.png" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"><span class="tag">endereços claros</span></figure>
-  </section>
-
-  <section class="slide" id="jogourl" data-nome="URL do bem ou do mal">
-    <header class="cab"><span class="cod">// QUIZ 1 · jogo</span><h2 class="tit enx">URL do bem 😇 ou do mal 😈?</h2></header>
-    <div class="url en" style="--d:150" id="uU"></div>
-    <div class="bts" data-sem-clique><button class="bj bom" data-r="1">😇 do bem</button><button class="bj mau" data-r="0">😈 do mal</button></div>
-    <div class="fb" id="uF"></div>
-    <div class="placar" id="uS"></div>
-  </section>
-
-  <section class="slide" id="tabela" data-nome="Método + URL">
-    <header class="cab"><span class="cod">// 09 · semântica</span><h2 class="tit enx">Método + URL = ação</h2></header>
-    <div class="tab" data-sem-clique>
-      <button class="ln2 m-get" data-i="0"><span class="tagm">GET</span>/livros</button>
-      <button class="ln2 m-get" data-i="1"><span class="tagm">GET</span>/livros/1</button>
-      <button class="ln2 m-post" data-i="2"><span class="tagm">POST</span>/livros</button>
-      <button class="ln2 m-put" data-i="3"><span class="tagm">PUT</span>/livros/1</button>
-      <button class="ln2 m-delete" data-i="4"><span class="tagm">DELETE</span>/livros/1</button>
-    </div>
-    <div class="acao en" style="--d:300"><div class="emo" id="tE">👆</div><h3 id="tT">Clique numa linha</h3><p id="tP">A mesma URL faz coisas diferentes dependendo do método.</p></div>
-  </section>
-
-  <section class="slide quizslide" id="quiz2" data-nome="Quiz 2">
-    <span class="qtag en">// QUIZ 2</span>
-    <div class="qpergunta en" style="--d:100">Qual a URL REST certa para<br><span class="destaque">apagar o produto 7</span>?</div>
-    <div class="quiz en" style="--d:250" data-certa="3" data-explica="#q2e">
-      <button class="op"><span class="l">A</span><code>GET /apagarProduto?id=7</code></button>
-      <button class="op"><span class="l">B</span><code>POST /produtos/deletar/7</code></button>
-      <button class="op"><span class="l">C</span><code>DELETE /Produto7</code></button>
-      <button class="op"><span class="l">D</span><code>DELETE /produtos/7</code></button>
-    </div>
-    <div class="explica" id="q2e">Substantivo no plural + id na URL, e a ação no <b>método DELETE</b>. 🗑️</div>
+  <section class="slide dg" id="appPy" data-nome="app.py">
+    <header class="cab"><span class="cod">// 09 · app.py completo</span><h2 class="tit enx">Conectando e lendo os livros</h2></header>
+    <div class="ed en" data-sem-clique><div class="aba"><i></i>🐍 app.py</div><pre class="src"></pre></div>
+    <div class="exp en" style="--d:200"></div><div class="barra"><b></b></div>
+    <div class="nav" data-sem-clique><button class="btn sec">◀</button><button class="btn">▶ digitar</button><button class="btn sec">⏩ tudo</button></div>
   </section>
 
   <section class="slide liso" id="impacto" data-nome="Impacto" data-sem-hud>
-    <h1 class="mega"><span class="en">Uma API bem feita</span><br><span class="en" style="--d:200">serve o site, o app</span><br><span class="en destaque" style="--d:400">e até a geladeira.</span></h1>
-    <p class="sub en" style="--d:700">Escreve uma vez, qualquer programa usa. 🧊📱💻</p>
+    <h1 class="mega"><span class="en">O site não guarda</span><br><span class="en" style="--d:200">os livros.</span><br><span class="en destaque" style="--d:400">O banco guarda.</span></h1>
+    <p class="sub en" style="--d:700">A cada visita, o Flask <b>pergunta ao banco</b> (SELECT) e monta a página na hora. 🔁</p>
   </section>
 
-  <section class="slide" id="xml" data-nome="JSON x XML">
-    <header class="cab"><span class="cod">// 12 · formatos</span><h2 class="tit enx">JSON × XML: o mesmo dado</h2></header>
-    <div class="dark en" id="xC" style="--d:150"></div>
+  <section class="slide" id="tupla" data-nome="fetchall">
+    <header class="cab"><span class="cod">// 11 · fetchall()</span><h2 class="tit enx">Cada livro vem numa tupla</h2></header>
+    <div class="tp en" style="--d:150"><span>(</span><span class="pc"><small>[0]</small>1</span>,<span class="pc"><small>[1]</small>'Divergente'</span>,<span class="pc"><small>[2]</small>'Veronica Roth'</span>,<span class="pc"><small>[3]</small>2011</span><span>)</span></div>
+    <div class="bts" data-sem-clique><button class="btn sec" data-i="0">livro[0]</button><button class="btn sec" data-i="1">livro[1]</button><button class="btn sec" data-i="2">livro[2]</button><button class="btn sec" data-i="3">livro[3]</button></div>
+    <div class="res" id="tR">A contagem começa no <b>zero</b>! Clique num índice. 👆</div>
+  </section>
+
+  <section class="slide quizslide" id="quizInd" data-nome="Quiz índice">
+    <span class="qtag en">// QUIZ 2</span>
+    <div class="qpergunta en" style="--d:100">No livros.html, para mostrar o<br><span class="destaque">AUTOR</span> eu escrevo…</div>
+    <div class="quiz en" style="--d:250" data-certa="2" data-explica="#qiE">
+      <button class="op"><span class="l">A</span><code>{{ livro[1] }}</code></button>
+      <button class="op"><span class="l">B</span><code>{{ livro[3] }}</code></button>
+      <button class="op"><span class="l">C</span><code>{{ livro[2] }}</code></button>
+      <button class="op"><span class="l">D</span><code>{{ autor }}</code></button>
+    </div>
+    <div class="explica" id="qiE">A ordem é a do SELECT: ID[0], TITULO[1], <b>AUTOR[2]</b>, ANO[3]. ✍️</div>
+  </section>
+
+  <section class="slide" id="cursor" data-nome="Fechar o cursor">
+    <header class="cab"><span class="cod">// 13 · cursor.close()</span><h2 class="tit enx">Por que fechar o cursor?</h2></header>
     <div class="lado">
-      <div class="item" data-s="1"><div class="bola" style="background:#FBE4E5">🏷️</div><div><b>XML usa etiquetas</b><span>Cada dado fica entre <code>&lt;abre&gt;</code> e <code>&lt;/fecha&gt;</code>, igual HTML.</span></div></div>
-      <div class="item" data-s="2"><div class="bola" style="background:#E0F3F4">📝</div><div><b>Tudo é texto</b><span>No XML não tem true/number nativo: quem lê é que interpreta.</span></div></div>
-      <div class="item" data-s="3"><div class="bola" style="background:#E3F5EA">🏆</div><div><b>JSON venceu nas APIs</b><span>Mais curto e fácil de ler. XML ainda aparece em nota fiscal (NF-e) e sistemas antigos.</span></div></div>
+      <div class="card canto" data-s="1"><div class="icw" data-ic="raio"></div><h3>Recursos</h3><p>Cada cursor gasta memória. Fechou, liberou.</p></div>
+      <div class="card canto" data-s="2"><div class="icw" data-ic="banco"></div><h3>Bloqueios</h3><p>Cursor aberto pode "travar" outras operações no banco.</p></div>
+      <div class="card canto" data-s="3"><div class="icw" data-ic="x"></div><h3>Erros</h3><p>Evita usar um cursor velho sem querer.</p></div>
     </div>
-    <div class="tgl" data-sem-clique><button class="btn on" id="xJ">{ } JSON</button><button class="btn sec" id="xX">&lt;/&gt; XML</button></div>
+    <div class="chip" data-s="4" style="position:absolute;left:96px;top:700px">🚪 Abriu a gaveta (cursor), pegou as fichas (fetchall), <b>fechou a gaveta</b> (close).</div>
   </section>
 
-  <section class="slide lal" id="codigo1" data-nome="Conexão">
-    <header class="cab"><span class="cod">// 13 · main.py</span><h2 class="tit enx">Conectando no Firebird</h2></header>
-<pre class="code en" style="--d:150;font-size:23px"><span class="ln"><span class="k">from</span> flask <span class="k">import</span> Flask, jsonify, request</span><span class="ln"><span class="k">import</span> fdb</span><span class="ln"> </span><span class="ln">app = <span class="f">Flask</span>(__name__)</span><span class="ln"> </span><span class="ln">con = fdb.<span class="f">connect</span>(host=<span class="s">"localhost"</span>,</span><span class="ln">                  database=<span class="s">r"C:\banco\LIVRO.FDB"</span>,</span><span class="ln">                  user=<span class="s">"sysdba"</span>, password=<span class="s">"sysdba"</span>)</span><span class="ln"> </span><span class="ln"># tabela LIVROS: ID_LIVRO, TITULO, AUTOR, ANO_PUBLICACAO</span><span class="ln"> </span><span class="ln">app.<span class="f">run</span>(debug=<span class="k">True</span>)</span></pre>
-    <div class="exp en" style="--d:300"><span class="qtag">// clique em ▶</span><p>Vamos entender cada parte.</p></div>
-    <div class="nav" data-sem-clique><button class="btn sec">◀</button><button class="btn">▶ próxima</button></div>
+  <section class="slide" id="pastas" data-nome="Pastas">
+    <header class="cab"><span class="cod">// 14 · estrutura</span><h2 class="tit enx">Onde fica cada arquivo</h2></header>
+    <div class="arv en" data-sem-clique style="--d:150"><button class="ar" data-i="0">📁 biblioteca/</button><button class="ar" data-i="1">&nbsp;&nbsp;🐍 app.py</button><button class="ar" data-i="2">&nbsp;&nbsp;📁 templates/</button><button class="ar" data-i="3">&nbsp;&nbsp;&nbsp;&nbsp;📄 livros.html</button><button class="ar" data-i="4">&nbsp;&nbsp;📁 static/</button><button class="ar" data-i="5">&nbsp;&nbsp;&nbsp;&nbsp;🎨 styles.css</button></div>
+    <div class="info en" style="--d:300"><h3 id="aT">Clique num arquivo</h3><p id="aP">O Flask procura cada coisa numa pasta com nome certinho.</p></div>
   </section>
 
-  <section class="slide lal" id="codigo2" data-nome="GET">
-    <header class="cab"><span class="cod">// 14 · GET /livros</span><h2 class="tit enx">Listar os livros (SELECT)</h2></header>
-<pre class="code en" style="--d:150;font-size:19px"><span class="ln"><span class="f">@app.route</span>(<span class="s">"/livros"</span>, methods=[<span class="s">"GET"</span>])</span><span class="ln"><span class="k">def</span> livro():</span><span class="ln">    cur = con.<span class="f">cursor</span>()</span><span class="ln">    cur.<span class="f">execute</span>(<span class="s">"SELECT id_livro, titulo, autor, ano_publicacao FROM livros"</span>)</span><span class="ln">    livros = cur.<span class="f">fetchall</span>()</span><span class="ln"> </span><span class="ln">    livros_dic = []</span><span class="ln">    <span class="k">for</span> livro <span class="k">in</span> livros:</span><span class="ln">        livros_dic.<span class="f">append</span>({</span><span class="ln">            <span class="s">"id_livro"</span>: livro[0],</span><span class="ln">            <span class="s">"titulo"</span>: livro[1],</span><span class="ln">            <span class="s">"autor"</span>: livro[2],</span><span class="ln">            <span class="s">"ano_publicacao"</span>: livro[3]</span><span class="ln">        })</span><span class="ln">    <span class="k">return</span> <span class="f">jsonify</span>(mensagem=<span class="s">"Lista de Livros"</span>, livros=livros_dic)</span></pre>
-    <div class="exp en" style="--d:300"><span class="qtag">// clique em ▶</span><p>Vamos entender cada parte.</p></div>
-    <div class="nav" data-sem-clique><button class="btn sec">◀</button><button class="btn">▶ próxima</button></div>
+  <section class="slide dg" id="htmlLv" data-nome="livros.html">
+    <header class="cab"><span class="cod">// 15 · templates/livros.html</span><h2 class="tit enx">A página dos livros</h2></header>
+    <div class="ed en" data-sem-clique><div class="aba"><i></i>📄 templates/livros.html</div><pre class="src"></pre></div>
+    <div class="exp en" style="--d:200"></div><div class="barra"><b></b></div>
+    <div class="nav" data-sem-clique><button class="btn sec">◀</button><button class="btn">▶ digitar</button><button class="btn sec">⏩ tudo</button></div>
   </section>
 
-  <section class="slide lal" id="codigo3" data-nome="POST">
-    <header class="cab"><span class="cod">// 15 · POST</span><h2 class="tit enx">Cadastrar livro (INSERT)</h2></header>
-<pre class="code en" style="--d:150;font-size:18px"><span class="ln"><span class="f">@app.route</span>(<span class="s">"/livros"</span>, methods=[<span class="s">"POST"</span>])</span><span class="ln"><span class="k">def</span> criar_livro():</span><span class="ln">    data = request.<span class="f">get_json</span>()</span><span class="ln">    titulo = data.<span class="f">get</span>(<span class="s">"titulo"</span>)</span><span class="ln">    autor = data.<span class="f">get</span>(<span class="s">"autor"</span>)</span><span class="ln">    ano_publicacao = data.<span class="f">get</span>(<span class="s">"ano_publicacao"</span>)</span><span class="ln"> </span><span class="ln">    cursor = con.<span class="f">cursor</span>()</span><span class="ln">    cursor.<span class="f">execute</span>(<span class="s">"SELECT 1 FROM livros WHERE TITULO = ?"</span>, (titulo,))</span><span class="ln">    <span class="k">if</span> cursor.<span class="f">fetchone</span>():</span><span class="ln">        <span class="k">return</span> <span class="f">jsonify</span>({<span class="s">"error"</span>: <span class="s">"Livro já cadastrado"</span>}), <span class="n">400</span></span><span class="ln"> </span><span class="ln">    cursor.<span class="f">execute</span>(<span class="s">"INSERT INTO livros (TITULO, AUTOR, ANO_PUBLICACAO)"</span></span><span class="ln">                   <span class="s">" VALUES (?, ?, ?)"</span>, (titulo, autor, ano_publicacao))</span><span class="ln">    con.<span class="f">commit</span>()</span><span class="ln">    cursor.<span class="f">close</span>()</span><span class="ln">    <span class="k">return</span> <span class="f">jsonify</span>({<span class="s">"message"</span>: <span class="s">"Livro cadastrado com sucesso!"</span>}), <span class="n">201</span></span></pre>
-    <div class="exp en" style="--d:300"><span class="qtag">// clique em ▶</span><p>Vamos entender cada parte.</p></div>
-    <div class="nav" data-sem-clique><button class="btn sec">◀</button><button class="btn">▶ próxima</button></div>
+  <section class="slide dg" id="cssLv" data-nome="styles.css">
+    <header class="cab"><span class="cod">// 16 · static/styles.css</span><h2 class="tit enx">Deixando bonito</h2></header>
+    <div class="ed en" data-sem-clique><div class="aba"><i></i>🎨 static/styles.css</div><pre class="src"></pre></div>
+    <div class="exp en" style="--d:200"></div><div class="barra"><b></b></div>
+    <div class="nav" data-sem-clique><button class="btn sec">◀</button><button class="btn">▶ digitar</button><button class="btn sec">⏩ tudo</button></div>
   </section>
 
-  <section class="slide lal" id="codigo4" data-nome="PUT">
-    <header class="cab"><span class="cod">// 16 · PUT</span><h2 class="tit enx">Editar livro (UPDATE)</h2></header>
-<pre class="code en" style="--d:150;font-size:18px"><span class="ln"><span class="f">@app.route</span>(<span class="s">"/livros/&lt;int:id&gt;"</span>, methods=[<span class="s">"PUT"</span>])</span><span class="ln"><span class="k">def</span> editar_livro(id):</span><span class="ln">    cursor = con.<span class="f">cursor</span>()</span><span class="ln">    cursor.<span class="f">execute</span>(<span class="s">"SELECT 1 FROM livros WHERE ID_LIVRO = ?"</span>, (id,))</span><span class="ln">    <span class="k">if</span> <span class="k">not</span> cursor.<span class="f">fetchone</span>():</span><span class="ln">        cursor.<span class="f">close</span>()</span><span class="ln">        <span class="k">return</span> <span class="f">jsonify</span>({<span class="s">"error"</span>: <span class="s">"Livro não encontrado"</span>}), <span class="n">404</span></span><span class="ln"> </span><span class="ln">    data = request.<span class="f">get_json</span>()</span><span class="ln">    titulo = data.<span class="f">get</span>(<span class="s">"titulo"</span>)</span><span class="ln">    autor = data.<span class="f">get</span>(<span class="s">"autor"</span>)</span><span class="ln">    ano_publicacao = data.<span class="f">get</span>(<span class="s">"ano_publicacao"</span>)</span><span class="ln"> </span><span class="ln">    cursor.<span class="f">execute</span>(<span class="s">"UPDATE livros SET TITULO = ?, AUTOR = ?, ANO_PUBLICACAO = ?"</span></span><span class="ln">                   <span class="s">" WHERE ID_LIVRO = ?"</span>, (titulo, autor, ano_publicacao, id))</span><span class="ln">    con.<span class="f">commit</span>()</span><span class="ln">    cursor.<span class="f">close</span>()</span><span class="ln">    <span class="k">return</span> <span class="f">jsonify</span>({<span class="s">"message"</span>: <span class="s">"Livro atualizado com sucesso!"</span>})</span></pre>
-    <div class="exp en" style="--d:300"><span class="qtag">// clique em ▶</span><p>Vamos entender cada parte.</p></div>
-    <div class="nav" data-sem-clique><button class="btn sec">◀</button><button class="btn">▶ próxima</button></div>
-  </section>
-
-  <section class="slide lal" id="codigo5" data-nome="DELETE">
-    <header class="cab"><span class="cod">// 17 · DELETE</span><h2 class="tit enx">Excluir livro (DELETE)</h2></header>
-<pre class="code en" style="--d:150;font-size:19px"><span class="ln"><span class="f">@app.route</span>(<span class="s">"/livros/&lt;int:id&gt;"</span>, methods=[<span class="s">"DELETE"</span>])</span><span class="ln"><span class="k">def</span> deletar_livro(id):</span><span class="ln">    cursor = con.<span class="f">cursor</span>()</span><span class="ln">    cursor.<span class="f">execute</span>(<span class="s">"SELECT 1 FROM livros WHERE ID_LIVRO = ?"</span>, (id,))</span><span class="ln">    <span class="k">if</span> <span class="k">not</span> cursor.<span class="f">fetchone</span>():</span><span class="ln">        cursor.<span class="f">close</span>()</span><span class="ln">        <span class="k">return</span> <span class="f">jsonify</span>({<span class="s">"error"</span>: <span class="s">"Livro não encontrado"</span>}), <span class="n">404</span></span><span class="ln"> </span><span class="ln">    cursor.<span class="f">execute</span>(<span class="s">"DELETE FROM livros WHERE ID_LIVRO = ?"</span>, (id,))</span><span class="ln">    con.<span class="f">commit</span>()</span><span class="ln">    cursor.<span class="f">close</span>()</span><span class="ln">    <span class="k">return</span> <span class="f">jsonify</span>({<span class="s">"message"</span>: <span class="s">"Livro excluído com sucesso!"</span>, <span class="s">"id_livro"</span>: id})</span></pre>
-    <div class="exp en" style="--d:300"><span class="qtag">// clique em ▶</span><p>Vamos entender cada parte.</p></div>
-    <div class="nav" data-sem-clique><button class="btn sec">◀</button><button class="btn">▶ próxima</button></div>
-  </section>
-
-  <section class="slide" id="sim" data-nome="CRUD da biblioteca">
-    <header class="cab"><span class="cod">// 18 · simulador CRUD</span><h2 class="tit enx">Brinque com a tabela LIVROS</h2></header>
-    <div class="painel" data-sem-clique>
-      <div class="mets"><button class="mt m-get on" data-m="GET">GET</button><button class="mt m-post" data-m="POST">POST</button><button class="mt m-put" data-m="PUT">PUT</button><button class="mt m-delete" data-m="DELETE">DELETE</button></div>
-      <div class="campo">URL <b id="cUrl">/livros/</b><input id="cId" maxlength="3" placeholder="id"></div>
-      <div class="campos" id="cTitBox"><div class="campo">titulo <input id="cTit" maxlength="22" placeholder="Iracema"></div><div class="campo">autor <input id="cAut" maxlength="22" placeholder="José de Alencar"></div><div class="campo">ano <input id="cAno" maxlength="4" placeholder="1865"></div></div>
-      <button class="btn" id="cGo">Enviar ▶</button>
-      <div class="dica" id="cDica"></div>
+  <section class="slide" id="sim" data-nome="Simulador">
+    <header class="cab"><span class="cod">// 17 · simulador</span><h2 class="tit enx">Do banco para o site</h2></header>
+    <div class="db" data-sem-clique>
+      <h4>🗄️ LIVRO.FDB · tabela LIVROS</h4>
+      <table><thead><tr><th>ID</th><th>TITULO</th><th>AUTOR</th><th>ANO</th></tr></thead><tbody id="dbB"></tbody></table>
+      <div class="ins"><input id="iT" placeholder="titulo" maxlength="30"><input id="iA" placeholder="autor" maxlength="30"><input id="iN" placeholder="ano" maxlength="4"><button class="btn" id="iGo">▶ executar INSERT no banco</button></div>
+      <div class="sql" id="iS"></div>
     </div>
-    <div class="estante" id="est"></div>
-    <div class="resp" id="sR"></div>
-    <button class="btn sec" id="cReset" data-sem-clique style="position:absolute;left:96px;top:820px;font-size:18px;padding:10px 18px">↺ estante inicial</button>
+    <div class="nav2" data-sem-clique>
+      <div class="barraNav"><button class="btn sec" id="nF5">⟳ F5</button><div class="url">127.0.0.1:5000/</div><button class="btn sec" id="nCss">🎨 CSS: ligado</button></div>
+      <div class="pg" id="nPg"></div>
+    </div>
+    <div class="log" id="nLog"></div>
   </section>
 
   <section class="slide" id="pratica" data-nome="Mão na massa">
-    <header class="cab"><span class="cod">// 16 · mão na massa</span><h2 class="tit enx">Sua API no DEV CODE</h2></header>
+    <header class="cab"><span class="cod">// 18 · mão na massa</span><h2 class="tit enx">Sua biblioteca no DEV CODE</h2></header>
     <div class="passos">
-      <div class="item" data-s="1"><div class="bola" style="background:#FBE4E5">1</div><div><b>Projeto + banco</b><span><code>pip install flask fdb</code> · banco <code>LIVRO.FDB</code> com a tabela LIVROS</span></div></div>
-      <div class="item" data-s="2"><div class="bola" style="background:#E0F3F4">2</div><div><b>Conexão</b><span><code>fdb.connect</code> com o caminho do seu banco (slide 13).</span></div></div>
-      <div class="item" data-s="3"><div class="bola" style="background:#FFF1DC">3</div><div><b>GET e POST</b><span><code>livro()</code> e <code>criar_livro()</code> (slides 14 e 15).</span></div></div>
-      <div class="item" data-s="4"><div class="bola" style="background:#EEE">4</div><div><b>PUT e DELETE</b><span><code>editar_livro(id)</code> e <code>deletar_livro(id)</code> (slides 16 e 17).</span></div></div>
-      <div class="item" data-s="5"><div class="bola" style="background:#E3F5EA">⭐</div><div><b>Teste no Postman / Cliente de API</b><span>Cadastre, liste, edite e exclua. Confira no banco se mudou!</span></div></div>
+      <div class="item" data-s="1"><div class="bola" style="background:#FBE4E5">1</div><div><b>Banco</b><span>Crie <code>LIVRO.FDB</code>, rode o CREATE TABLE e os INSERTs (slide 6).</span></div></div>
+      <div class="item" data-s="2"><div class="bola" style="background:#E0F3F4">2</div><div><b>Projeto Python</b><span>Terminal: <code>pip install flask</code> e <code>pip install fdb</code>.</span></div></div>
+      <div class="item" data-s="3"><div class="bola" style="background:#FFF1DC">3</div><div><b>app.py</b><span>Digite tudo e troque o <code>database</code> pelo caminho do <b>seu</b> banco.</span></div></div>
+      <div class="item" data-s="4"><div class="bola" style="background:#EEE">4</div><div><b>templates e static</b><span><code>livros.html</code> e <code>styles.css</code> nas pastas certas.</span></div></div>
+      <div class="item" data-s="5"><div class="bola" style="background:#E3F5EA">⭐</div><div><b>Teste e desafie</b><span>Abra <code>127.0.0.1:5000</code>. Desafio: insira 2 livros no banco e dê F5!</span></div></div>
     </div>
-    <figure class="foto zoom" style="margin:0;--d:200"><img src="img/api-pronta.png" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"></figure>
+    <figure class="foto zoom" style="margin:0;--d:200"><img src="img/pagina.png" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"></figure>
   </section>
 
   <section class="slide" id="final" data-nome="Quiz final">
@@ -304,202 +293,212 @@
   </section>
 
   <section class="slide liso" id="fim" data-nome="Fim" data-sem-hud>
-    <h1 class="mega"><span class="en">Sua API</span><br><span class="en destaque" style="--d:200" data-digita="está respondendo!" data-atraso="600"></span></h1>
-    <p class="sub en" style="--d:900">Próxima aula: <b>MVC</b> — organizar a biblioteca em pastas e camadas. 🗂️</p>
+    <h1 class="mega"><span class="en">O R do CRUD</span><br><span class="en destaque" style="--d:200" data-digita="está pronto!" data-atraso="600"></span></h1>
+    <p class="sub en" style="--d:900">Próxima aula: <b>CREATE</b> — o formulário novo.html para cadastrar livros. ➕</p>
   </section>
 
 </div>
 <script src="deck/deck.js?v=2"></script>
 <script src="deck/comum.js?v=1"></script>
 <script>
-  // ===== Mapa de integrações =====
-  (() => {
-    const A = [
-      ["Clima", "O app pergunta a uma API de previsão do tempo a temperatura da sua cidade.", "GET /previsao?cidade=SP"],
-      ["Delivery", "Cardápio, pedido e acompanhamento do motoboy: tudo vem de APIs.", "POST /pedidos"],
-      ["Mapas", "O app de corrida usa a API de mapas para traçar a rota.", "GET /rotas?de=casa&para=escola"],
-      ["Pix", "Seu banco chama a API do Banco Central para mandar o dinheiro.", "POST /pix"],
-      ["Login com Google", "O site pede para a API do Google confirmar quem é você.", "GET /usuario (Authorization: Bearer …)"]
-    ];
-    const lins = document.querySelectorAll("#mapa .lin");
-    document.querySelectorAll("#mapa .app").forEach(b => b.onclick = e => {
-      e.stopPropagation(); const i = +b.dataset.i;
-      document.querySelectorAll("#mapa .app").forEach(x => x.classList.remove("on")); lins.forEach(l => l.classList.remove("on"));
-      b.classList.add("on"); lins[i].classList.add("on");
-      $("mT").textContent = A[i][0]; $("mP").textContent = A[i][1]; $("mC").style.display = "block"; $("mC").textContent = A[i][2];
-      $("mT").parentElement.animate([{ transform: "scale(.96)", opacity: .4 }, { transform: "none", opacity: 1 }], { duration: 400, easing: "cubic-bezier(.3,1.4,.5,1)" });
-    });
-    Deck.on("mapa", { entra() { document.querySelectorAll("#mapa .on").forEach(x => x.classList.remove("on")); $("mT").textContent = "Toque num app"; $("mP").textContent = "Cada um deles conversa com APIs o tempo todo."; $("mC").style.display = "none"; } });
-  })();
-
-  // ===== Jogo URL do bem ou do mal =====
-  (() => {
-    const R = [
-      ["/livros", 1, "Substantivo no plural, simples e claro. 😇"],
-      ["/pegarAlunos", 0, "Tem <b>verbo</b> na URL! Quem diz \"pegar\" é o método GET."],
-      ["/livros/5", 1, "Um item pelo id. Perfeito! 😇"],
-      ["/Produtos_Lista", 0, "Maiúsculas e underline atrapalham. Prefira <b>/produtos</b>."],
-      ["/livros/5/autor", 1, "O autor <b>do</b> livro 5. Hierarquia certinha! 😇"],
-      ["/deletar?id=5", 0, "Verbo na URL de novo! O certo é <b>DELETE /livros/5</b>."]
-    ];
-    let i = 0, ac = 0, errou = false, trava = false;
-    const mostra = () => {
-      trava = false; errou = false; document.querySelectorAll("#jogourl .bj").forEach(b => b.classList.remove("x"));
-      if (i >= R.length) { $("uU").textContent = "🏆 " + ac + "/" + R.length; $("uF").textContent = "Você já sabe escrever URLs REST!"; $("uS").textContent = ""; confete(...centro($("uU"))); return; }
-      $("uU").textContent = R[i][0]; $("uF").textContent = ""; $("uS").textContent = `rodada ${i + 1}/${R.length} · acertos ${ac}`;
-      $("uU").animate([{ opacity: 0, transform: "scale(.9)" }, { opacity: 1, transform: "none" }], { duration: 400, easing: "cubic-bezier(.3,1.4,.5,1)" });
-    };
-    document.querySelectorAll("#jogourl .bj").forEach(b => b.onclick = e => {
-      e.stopPropagation(); if (trava || i >= R.length) return;
-      if (+b.dataset.r === R[i][1]) { trava = true; if (!errou) ac++; $("uF").innerHTML = "✅ " + R[i][2]; confete(...centro(b)); i++; setTimeout(mostra, 1700); }
-      else { errou = true; b.classList.add("x"); $("uF").innerHTML = "❌ Olhe de novo: tem verbo? está no plural? tudo minúsculo?"; }
-    });
-    Deck.on("jogourl", { entra() { i = 0; ac = 0; mostra(); } });
-  })();
-
-  // ===== Tabela método + URL =====
-  (() => {
-    const T = [["📋", "Listar todos", "SELECT: devolve todos os livros da tabela."], ["🔎", "Ver um", "Devolve só o livro de id 1 (SELECT … WHERE)."], ["➕", "Cadastrar", "INSERT: grava um livro novo com os dados do body."], ["🔄", "Atualizar", "UPDATE: troca os dados do livro 1."], ["🗑️", "Apagar", "DELETE: apaga o livro 1 da tabela."]];
-    document.querySelectorAll("#tabela .ln2").forEach(l => l.onclick = e => {
-      e.stopPropagation(); const i = +l.dataset.i;
-      document.querySelectorAll("#tabela .ln2").forEach(x => x.classList.remove("on")); l.classList.add("on");
-      $("tE").textContent = T[i][0]; $("tT").textContent = T[i][1]; $("tP").textContent = T[i][2];
-      $("tE").animate([{ transform: "scale(.4) rotate(-20deg)" }, { transform: "none" }], { duration: 450, easing: "cubic-bezier(.3,1.4,.5,1)" });
-    });
-    Deck.on("tabela", { entra() { document.querySelectorAll("#tabela .ln2").forEach(x => x.classList.remove("on")); $("tE").textContent = "👆"; $("tT").textContent = "Clique numa linha"; $("tP").textContent = "A mesma URL faz coisas diferentes dependendo do método."; } });
-  })();
-
-  // ===== JSON x XML =====
-  (() => {
-    const J = '{\n  <span class="f">"livro"</span>: {\n    <span class="f">"titulo"</span>: <span class="s">"Dom Casmurro"</span>,\n    <span class="f">"ano"</span>: <span class="n">1899</span>,\n    <span class="f">"disponivel"</span>: <span class="k">true</span>\n  }\n}';
-    const X = '<span class="t">&lt;livro&gt;</span>\n  <span class="t">&lt;titulo&gt;</span><span class="s">Dom Casmurro</span><span class="t">&lt;/titulo&gt;</span>\n  <span class="t">&lt;ano&gt;</span><span class="n">1899</span><span class="t">&lt;/ano&gt;</span>\n  <span class="t">&lt;disponivel&gt;</span><span class="k">true</span><span class="t">&lt;/disponivel&gt;</span>\n<span class="t">&lt;/livro&gt;</span>';
-    const mostra = x => {
-      $("xC").innerHTML = x ? X : J; $("xJ").className = "btn " + (x ? "sec" : "on"); $("xX").className = "btn " + (x ? "on" : "sec");
-      $("xC").animate([{ opacity: 0, transform: "rotateY(30deg)" }, { opacity: 1, transform: "none" }], { duration: 450 });
-    };
-    $("xJ").onclick = e => { e.stopPropagation(); mostra(false); };
-    $("xX").onclick = e => { e.stopPropagation(); mostra(true); };
-    Deck.on("xml", { entra() { mostra(false); } });
-  })();
-
-  // ===== Código linha a linha (genérico) =====
-  function linhaALinha(id, exps) {
-    const sl = $(id), lns = sl.querySelectorAll(".ln"), ex = sl.querySelector(".exp"), [ant, prox] = sl.querySelectorAll(".nav .btn");
-    let i = -1;
-    const mostra = () => {
-      lns.forEach(l => l.classList.remove("ativa"));
-      if (i < 0) { sl.classList.remove("foco"); ex.innerHTML = '<span class="qtag">// clique em ▶</span><p>Vamos entender cada parte.</p>'; prox.textContent = "▶ próxima"; return; }
-      const [ls, t, p] = exps[i]; sl.classList.add("foco"); ls.forEach(n => lns[n].classList.add("ativa"));
-      ex.innerHTML = `<span class="qtag">// ${t}</span><p>${p}</p>`;
-      ex.querySelector("p").animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 350 });
-      prox.textContent = i === exps.length - 1 ? "✓ entendi!" : "▶ próxima";
-    };
-    prox.onclick = e => { e.stopPropagation(); if (i < exps.length - 1) { i++; mostra(); } else confete(...centro(prox)); };
-    ant.onclick = e => { e.stopPropagation(); if (i > -1) { i--; mostra(); } };
-    Deck.on(id, { entra() { i = -1; mostra(); } });
+  // ===== Realce de sintaxe simples =====
+  function realca(txt, lang) {
+    const e = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const R = {
+      py: [[/#.*$/m, "c"], [/r?"[^"\n]*"?|r?'[^'\n]*'?/, "s"], [/@[\w.]+/, "f"], [/\b(?:from|import|def|return|if|for|in|not|as|True|None)\b/, "k"], [/\b\d+\b/, "n"], [/\b[A-Za-z_]\w*(?=\()/, "f"]],
+      sql: [[/--.*$/m, "c"], [/'[^'\n]*'?/, "s"], [/\b(?:CREATE|TABLE|INTEGER|VARCHAR|GENERATED|BY|DEFAULT|AS|IDENTITY|PRIMARY|KEY|INSERT|INTO|VALUES|SELECT|FROM)\b/i, "k"], [/\b\d+\b/, "n"]],
+      html: [[/<!--[\s\S]*?(?:-->|$)/, "c"], [/\{%[\s\S]*?(?:%\}|$)|\{\{[\s\S]*?(?:\}\}|$)/, "j"], [/<\/?[\w!]+|\/?>/, "t"], [/"[^"\n]*"?/, "s"], [/\b[\w-]+(?==)/, "f"]],
+      css: [[/\/\*[\s\S]*?(?:\*\/|$)/, "c"], [/^[^{}\n:]+(?=\{)/m, "t"], [/\b[\w-]+(?=\s*:)/, "f"], [/#[0-9a-fA-F]{3,6}\b|\b\d+(?:px|%)?/, "n"]]
+    }[lang];
+    let out = "", s = txt;
+    while (s.length) {
+      let best = null;
+      for (const [re, cl] of R) { const m = re.exec(s); if (m && m[0] && (!best || m.index < best.i)) best = { i: m.index, t: m[0], cl }; }
+      if (!best) { out += e(s); break; }
+      out += e(s.slice(0, best.i)) + `<span class="${best.cl}">${e(best.t)}</span>`; s = s.slice(best.i + best.t.length);
+    }
+    return out;
   }
-  linhaALinha("codigo1", [
-    [[0], "importar", "Flask, <b>jsonify</b> (vira JSON) e <b>request</b> (lê o body)."],
-    [[1], "fdb", "A biblioteca que conecta o Python no <b>Firebird</b>. Instale com <b>pip install fdb</b>."],
-    [[5, 6, 7], "conexão", "<b>con</b> é o \"cabo\" entre a API e o banco <b>LIVRO.FDB</b>. Troque o caminho pelo do seu computador."],
-    [[9], "a tabela", "A tabela <b>LIVROS</b> que já criamos no banco."],
-    [[11], "ligar", "<b>app.run</b> liga o servidor na porta 5000."]
-  ]);
-  linhaALinha("codigo2", [
-    [[0, 1], "rota GET", "Chegou <b>GET /livros</b>? Roda a função <b>livro</b>."],
-    [[2, 3], "SELECT", "Abre um <b>cursor</b> e pede ao banco todos os livros."],
-    [[4], "fetchall", "Traz o resultado: uma lista de linhas, tipo <b>(1, 'Dom Casmurro', …)</b>."],
-    [[6, 7, 8, 9, 10, 11, 12, 13], "virar dicionário", "Cada linha vira um <b>dicionário</b> com nome de campo: livro[0] é o id, livro[1] o título…"],
-    [[14], "a resposta", "<b>jsonify</b> devolve a mensagem e os livros em JSON → <b>200</b>."]
-  ]);
-  linhaALinha("codigo3", [
-    [[0, 1], "rota POST", "Mesma URL <b>/livros</b>, método <b>POST</b> = cadastrar."],
-    [[2, 3, 4, 5], "ler o body", "<b>request.get_json()</b> pega o JSON que veio do Postman e separamos cada campo."],
-    [[7, 8, 9, 10], "já existe?", "Procura um livro com o mesmo título. Se achar → <b>400 Livro já cadastrado</b>."],
-    [[12, 13], "INSERT", "Grava o livro novo na tabela. Os <b>?</b> são preenchidos pelos valores, na ordem."],
-    [[14, 15], "commit", "<b>commit</b> confirma a gravação no banco. Sem ele, nada é salvo! 💾"],
-    [[16], "responder", "<b>Livro cadastrado com sucesso!</b> → <b>201 Created</b>. ✨"]
-  ]);
-  linhaALinha("codigo4", [
-    [[0, 1], "rota PUT", "URL com <b>id</b> + método <b>PUT</b> = editar."],
-    [[2, 3, 4, 5, 6], "existe?", "Procura o <b>ID_LIVRO</b>. Não achou → <b>404 Livro não encontrado</b>."],
-    [[8, 9, 10, 11], "ler o body", "Pega os novos dados que vieram no JSON."],
-    [[13, 14], "UPDATE", "Troca TITULO, AUTOR e ANO do livro com aquele id."],
-    [[15, 16, 17], "salvar e responder", "<b>commit</b>, fecha o cursor e devolve <b>Livro atualizado com sucesso!</b>"]
-  ]);
-  linhaALinha("codigo5", [
-    [[0, 1], "rota DELETE", "URL com <b>id</b> + método <b>DELETE</b> = excluir."],
-    [[2, 3, 4, 5, 6], "existe?", "Não achou o ID_LIVRO → <b>404</b>."],
-    [[8], "DELETE", "Apaga a linha da tabela LIVROS."],
-    [[9, 10, 11], "salvar e responder", "<b>commit</b> e <b>Livro excluído com sucesso!</b> com o id."]
+
+  // ===== Editor que digita o código completo, passo a passo =====
+  function digita(id, lang, passos) {
+    const sl = $(id), src = sl.querySelector(".src"), ex = sl.querySelector(".exp"), bar = sl.querySelector(".barra b");
+    const [bAnt, bProx, bTudo] = sl.querySelectorAll(".nav .btn");
+    let n = 0, timer = null;
+    const pronto = k => passos.slice(0, k).map(p => p[0]).join("");
+    const explica = () => {
+      const p = passos[n - 1];
+      ex.innerHTML = n === 0 ? `<span class="qtag">// ${passos.length} passos</span><h3>Vamos digitar</h3><p>Clique em <b>▶ digitar</b>: o código vai aparecendo e eu explico cada parte.</p>`
+        : `<span class="qtag">// passo ${n}/${passos.length}</span><h3>${p[1]}</h3><p>${p[2]}</p>`;
+      bar.style.width = (n / passos.length * 100) + "%";
+      bProx.textContent = n >= passos.length ? "✓ completo!" : "▶ digitar";
+    };
+    const pinta = (base, novo, cursor) => {
+      src.innerHTML = realca(base, lang) + (novo ? `<span class="novo">${realca(novo, lang)}</span>` : "") + (cursor ? '<span class="cur"></span>' : "");
+      src.scrollTop = src.scrollHeight;
+    };
+    const para = () => { clearInterval(timer); timer = null; };
+    const vai = k => { para(); n = k; if (n === 0) pinta("", "", true); else pinta(pronto(n - 1), passos[n - 1][0], false); explica(); };
+    bProx.onclick = e => {
+      e.stopPropagation();
+      if (timer) { vai(n); return; }
+      if (n >= passos.length) { confete(...centro(bProx)); return; }
+      n++; explica();
+      const base = pronto(n - 1), alvo = passos[n - 1][0]; let i = 0;
+      const vel = Math.max(1, Math.ceil(alvo.length / 90));
+      timer = setInterval(() => { i += vel; if (i >= alvo.length) { para(); pinta(base, alvo, false); return; } pinta(base, alvo.slice(0, i), true); }, 22);
+    };
+    bAnt.onclick = e => { e.stopPropagation(); if (n > 0) vai(n - 1); };
+    bTudo.onclick = e => { e.stopPropagation(); vai(passos.length); src.scrollTop = 0; };
+    Deck.on(id, { entra() { vai(0); }, sai() { para(); } });
+  }
+
+  digita("sqlTab", "sql", [
+    ["CREATE TABLE LIVROS (\n", "Criar a tabela", "<code>CREATE TABLE</code> cria uma gaveta nova no banco, chamada <b>LIVROS</b>."],
+    ["    ID_LIVRO INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,\n", "A chave", "Número que <b>identifica</b> cada livro. <code>IDENTITY</code>: o banco conta sozinho (1, 2, 3…). <code>PRIMARY KEY</code>: nunca se repete."],
+    ["    TITULO VARCHAR(100),\n    AUTOR VARCHAR(254),\n", "Textos", "<code>VARCHAR(100)</code> é texto de até 100 letras."],
+    ["    ANO_PUBLICACAO INTEGER\n);\n\n", "Número", "<code>INTEGER</code> é número inteiro. O <code>;</code> termina o comando."],
+    ["INSERT INTO livros (titulo, autor, ano_publicacao)\n    VALUES ('Jogador Número 1', 'Ernest Cline', 2011);\n", "Primeiro livro", "<code>INSERT INTO</code> coloca uma ficha na gaveta. Texto vai entre <b>'aspas simples'</b>. O ID não precisa: o banco cria."],
+    ["INSERT INTO livros (titulo, autor, ano_publicacao)\n    VALUES ('Divergente', 'Veronica Roth', 2011);\nINSERT INTO livros (titulo, autor, ano_publicacao)\n    VALUES ('Aurora Rising', 'Amie Kaufman e Jay Kristoff', 2019);\n", "Mais livros", "Agora a tabela tem 3 livros, prontos para aparecer no site! 📚"]
   ]);
 
-  // ===== Simulador CRUD da biblioteca (mesmos nomes e mensagens da aula da prof.ª) =====
+  digita("appPy", "py", [
+    ["from flask import Flask, render_template\nimport fdb\n\n", "Importar", "<code>Flask</code> cria o site, <code>render_template</code> abre o HTML e <code>fdb</code> conversa com o Firebird."],
+    ["app = Flask(__name__)\n\n", "Criar o app", "Nasce o nosso servidor. O <code>__name__</code> ajuda o Flask a achar as pastas templates e static."],
+    ["# Configurações da conexão\nhost = 'localhost'  # o banco está neste computador\ndatabase = r'C:\\banco\\livro.FDB'  # caminho do arquivo .fdb\nuser = 'sysdba'\npassword = 'sysdba'\n\n", "Onde está o banco", "Quatro informações: <b>onde</b> (host), <b>qual arquivo</b> (database), <b>usuário</b> e <b>senha</b>. O <code>r</code> antes do texto deixa as barras \\ funcionarem."],
+    ["# Conexão com o banco de dados\ncon = fdb.connect(\n    host=host,\n    database=database,\n    user=user,\n    password=password\n)\n\n", "Conectar", "<code>fdb.connect</code> liga o \"cabo\" entre o Python e o banco. Guardamos esse cabo em <code>con</code>."],
+    ["# Rota para exibir a lista de livros em um layout HTML\n@app.route('/')\ndef index():\n", "A rota", "Quando alguém abrir <code>127.0.0.1:5000/</code>, o Flask roda a função <code>index</code>."],
+    ["    cursor = con.cursor()\n", "Abrir o cursor", "O <b>cursor</b> é a \"mão\" que executa comandos SQL no banco."],
+    ["    cursor.execute(\"SELECT ID_LIVRO, TITULO, AUTOR, ANO_PUBLICACAO FROM livros\")\n\n", "SELECT", "Pedimos ao banco: \"me dê o ID, título, autor e ano de <b>todos</b> os livros\". Esse é o <b>R</b> do CRUD! 📖"],
+    ["    livros = cursor.fetchall()\n", "fetchall", "Busca <b>todas</b> as linhas do resultado: uma lista de tuplas, uma para cada livro."],
+    ["    cursor.close()\n", "Fechar", "Pegou o que precisava? Fecha o cursor para liberar o banco."],
+    ["    return render_template('livros.html', livros=livros)\n\n", "Mostrar a página", "Abre o <code>livros.html</code> e entrega a variável <code>livros</code> para ele usar."],
+    ["if __name__ == '__main__':\n    app.run(debug=True)\n", "Ligar o servidor", "<code>debug=True</code> reinicia sozinho quando você salva. Pronto: o app.py está <b>completo</b>! 🎉"]
+  ]);
+
+  digita("htmlLv", "html", [
+    ["<!DOCTYPE html>\n<html lang=\"pt-br\">\n", "Começo", "Avisa que é uma página HTML em português."],
+    ["<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Lista de Livros</title>\n", "Cabeça", "Acentos funcionando (UTF-8), funciona no celular (viewport) e o título da aba."],
+    ["    <link rel=\"stylesheet\" href=\"{{ url_for('static', filename='styles.css') }}\">\n</head>\n", "Ligar o CSS", "<code>url_for('static', ...)</code> monta o caminho certo para o <code>static/styles.css</code>."],
+    ["<body>\n<header>\n    <h1>Biblioteca</h1>\n", "Cabeçalho", "O topo da página com o nome Biblioteca."],
+    ["    {% with messages = get_flashed_messages(with_categories=true) %}\n        {% if messages %}\n            <div class=\"flash-messages\">\n                {% for category, message in messages %}\n                    <div class=\"flash {{ category }}\">{{ message }}</div>\n                {% endfor %}\n            </div>\n        {% endif %}\n    {% endwith %}\n</header>\n", "Mensagens (flash)", "Já deixamos pronto o lugar das mensagens, tipo \"Livro cadastrado com sucesso!\". Vamos usar na aula do <b>Create</b>."],
+    ["<main>\n    <h2>Lista de Livros</h2>\n    <table>\n        <thead>\n            <tr>\n                <th>ID</th>\n                <th>Título</th>\n                <th>Autor</th>\n                <th>Ano de Publicação</th>\n            </tr>\n        </thead>\n", "Cabeçalho da tabela", "<code>&lt;table&gt;</code> é a tabela e <code>&lt;th&gt;</code> são os títulos das colunas."],
+    ["        <tbody>\n            {% for livro in livros %}\n", "O laço (Jinja)", "<code>{% for %}</code> repete o que está dentro <b>uma vez para cada livro</b> que veio do banco."],
+    ["            <tr>\n                <td>{{ livro[0] }}</td>\n                <td>{{ livro[1] }}</td>\n                <td>{{ livro[2] }}</td>\n                <td>{{ livro[3] }}</td>\n            </tr>\n", "Uma linha por livro", "<code>{{ }}</code> escreve o valor na página: [0] ID, [1] título, [2] autor, [3] ano."],
+    ["            {% endfor %}\n        </tbody>\n    </table>\n</main>\n</body>\n</html>\n", "Fechar tudo", "<code>{% endfor %}</code> fecha o laço. Pronto: o livros.html está <b>completo</b>! 🎉"]
+  ]);
+
+  digita("cssLv", "css", [
+    ["* {\n    box-sizing: border-box;\n}\n\n", "Medidas certinhas", "Faz o tamanho das caixas contar com as bordas. Evita sustos no layout."],
+    ["body {\n    font-family: Arial, sans-serif;\n    margin: 0;\n    background: #f4f4f4;\n    color: #333;\n}\n\n", "A página", "Fonte, fundo cinza clarinho e texto cinza escuro."],
+    ["header {\n    background: #2c3e50;\n    color: white;\n    padding: 20px;\n    text-align: center;\n}\n\n", "O topo", "Faixa azul-escura com o título centralizado."],
+    ["main {\n    max-width: 900px;\n    margin: 30px auto;\n    padding: 0 20px;\n}\n\nh2 {\n    color: #2c3e50;\n}\n\n", "O miolo", "<code>margin: auto</code> centraliza o conteúdo na tela."],
+    ["table {\n    width: 100%;\n    border-collapse: collapse;\n    background: white;\n}\n\nth, td {\n    padding: 12px;\n    border-bottom: 1px solid #ddd;\n    text-align: left;\n}\n\n", "A tabela", "Ocupa a largura toda, com espaço dentro das células e uma linha separando os livros."],
+    ["th {\n    background: #2c3e50;\n    color: white;\n}\n\ntr:hover {\n    background: #f1f1f1;\n}\n\n", "Detalhes", "Títulos das colunas em azul e a linha muda de cor quando o mouse passa (<code>:hover</code>)."],
+    [".flash {\n    padding: 10px;\n    margin-bottom: 10px;\n    border-radius: 5px;\n}\n\n.flash.success {\n    background: #d4edda;\n    color: #155724;\n}\n\n.flash.error {\n    background: #f8d7da;\n    color: #721c24;\n}\n", "Mensagens", "Verde para sucesso e vermelho para erro. Prontas para a próxima aula! 🎉"]
+  ]);
+
+  // ===== Terminal pip =====
   (() => {
-    const INI = [{ id_livro: 1, titulo: "Dom Casmurro", autor: "Machado de Assis", ano_publicacao: 1899 }, { id_livro: 2, titulo: "O Cortiço", autor: "Aluísio Azevedo", ano_publicacao: 1890 }, { id_livro: 3, titulo: "Iracema", autor: "José de Alencar", ano_publicacao: 1865 }];
-    const COR = ["#D7141D", "#0A8A94", "#C26A00", "#128A4A", "#5B3FA8", "#1E1F22", "#B8336A", "#2F6FB5"];
-    let livros, met = "GET";
-    const altura = t => 130 + (t.length * 7) % 80;
-    const desenha = (marca, tipo) => {
-      const est = $("est"); est.innerHTML = "";
-      if (!livros.length) est.innerHTML = '<div style="font:600 26px var(--txt);color:var(--tinta2);margin:auto">📭 estante vazia</div>';
-      livros.forEach(l => {
-        const d = document.createElement("div"); d.className = "lv"; d.style.background = COR[l.id_livro % COR.length]; d.style.height = altura(l.titulo) + "px";
-        d.innerHTML = `<span>${esc(l.titulo)}</span><i>#${l.id_livro}</i>`; est.appendChild(d);
-        if (l.id_livro === marca) { d.classList.add("brilha"); if (tipo === "novo") d.animate([{ transform: "rotate(180deg) translateY(260px)", opacity: 0 }, { transform: "rotate(180deg)", opacity: 1 }], { duration: 600, easing: "cubic-bezier(.3,1.4,.5,1)" }); }
-      });
+    const L = [["$ ", "pip install flask"], ["", "Successfully installed flask"], ["$ ", "pip install fdb"], ["", "Successfully installed fdb"]];
+    let t = null;
+    const zera = () => { clearInterval(t); $("pT").innerHTML = '<span class="p">$ </span><span class="cur"></span>'; };
+    $("pB").onclick = e => {
+      e.stopPropagation(); clearInterval(t); let li = 0, ci = 0;
+      t = setInterval(() => {
+        const [p, s] = L[li];
+        ci = p ? ci + 1 : s.length;
+        const linhas = L.slice(0, li).map(([a, b]) => a ? `<span class="p">${a}</span>${b}` : `<span class="o">${b}</span>`).join("\n");
+        const atual = p ? `<span class="p">${p}</span>${s.slice(0, ci)}<span class="cur"></span>` : `<span class="o">${s}</span>`;
+        $("pT").innerHTML = (linhas ? linhas + "\n" : "") + atual;
+        if (ci >= s.length) { li++; ci = 0; if (li >= L.length) { clearInterval(t); confete(...centro($("pT"))); } }
+      }, 60);
     };
-    const fmt = o => esc(JSON.stringify(o, null, 2));
-    const resp = (req, body, st, corpo, sql) => {
-      const ok = st < 400, nome = { 200: "OK", 201: "CREATED", 404: "NOT FOUND", 400: "BAD REQUEST" }[st];
-      $("sR").innerHTML = `<span class="h">&gt; ${esc(req)}</span>${body ? '\n<span class="h">  body: ' + esc(JSON.stringify(body)) + "</span>" : ""}${sql ? '\n<span style="color:#FFC978">  🗄️ SQL: ' + esc(sql) + "</span>" : ""}\n\n<span class="${ok ? "ok" : "er"}">HTTP ${st} ${nome}</span>\n${fmt(corpo)}`;
-      $("sR").animate([{ opacity: .3 }, { opacity: 1 }], { duration: 300 });
+    Deck.on("pip", { entra: zera, sai() { clearInterval(t); } });
+  })();
+
+  // ===== CRUD =====
+  (() => {
+    const D = [["INSERT INTO livros …", "Cadastrar um livro novo pelo formulário", "Aula 06"], ["SELECT … FROM livros", "Mostrar a lista de livros na página", "Aula 05 · HOJE 👈"], ["UPDATE livros SET …", "Editar o título, autor ou ano", "Aula 07"], ["DELETE FROM livros …", "Excluir um livro", "Aula 08"]];
+    const mostra = i => {
+      document.querySelectorAll("#crud .lt").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
+      $("cS").textContent = D[i][0]; $("cB").textContent = D[i][1]; $("cA").textContent = D[i][2];
+      document.querySelector("#crud .det").animate([{ opacity: .4, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 350 });
     };
-    const nf = { error: "Livro não encontrado" };
-    const atualiza = () => {
-      document.querySelectorAll("#sim .mt").forEach(b => b.classList.toggle("on", b.dataset.m === met));
-      $("cTitBox").classList.toggle("off", !(met === "POST" || met === "PUT"));
-      const semId = met === "POST" || met === "GET"; $("cId").disabled = semId; $("cId").style.opacity = semId ? .3 : 1;
-      $("cUrl").textContent = semId ? "/livros" : "/livros/";
-      $("cDica").textContent = { GET: "GET faz SELECT e lista toda a tabela LIVROS", POST: "POST faz INSERT (o ID_LIVRO o banco gera)", PUT: "PUT faz UPDATE no livro do id", DELETE: "DELETE apaga o livro do id" }[met];
+    document.querySelectorAll("#crud .lt").forEach(b => b.onclick = e => { e.stopPropagation(); mostra(+b.dataset.i); });
+    Deck.on("crud", { entra() { mostra(1); } });
+  })();
+
+  // ===== Tabela clicável =====
+  (() => {
+    const C = ["<b>ID_LIVRO</b> · INTEGER: o número de cada livro. Nunca repete (chave primária).", "<b>TITULO</b> · VARCHAR(100): texto de até 100 letras.", "<b>AUTOR</b> · VARCHAR(254): texto de até 254 letras.", "<b>ANO_PUBLICACAO</b> · INTEGER: número inteiro."];
+    const limpa = () => document.querySelectorAll("#banco .on").forEach(x => x.classList.remove("on"));
+    document.querySelectorAll("#banco th").forEach(th => th.onclick = e => {
+      e.stopPropagation(); limpa(); const c = +th.dataset.c; th.classList.add("on");
+      document.querySelectorAll("#banco tbody tr").forEach(tr => tr.children[c].classList.add("on"));
+      $("bD").innerHTML = "📏 <b>Coluna</b> = um tipo de informação. " + C[c];
+    });
+    document.querySelectorAll("#banco tbody tr").forEach(tr => tr.onclick = e => {
+      e.stopPropagation(); limpa(); tr.classList.add("on");
+      $("bD").innerHTML = `📇 <b>Linha</b> (registro) = uma ficha, um livro inteiro: <b>${esc(tr.children[1].textContent)}</b>.`;
+    });
+    Deck.on("banco", { entra() { limpa(); $("bD").innerHTML = "👆 Clique no <b>nome de uma coluna</b> ou numa <b>linha</b>."; } });
+  })();
+
+  // ===== Tupla =====
+  (() => {
+    const N = ["o <b>ID</b> do livro", "o <b>título</b>", "o <b>autor</b>", "o <b>ano</b> de publicação"], pcs = document.querySelectorAll("#tupla .pc");
+    document.querySelectorAll("#tupla .bts .btn").forEach(b => b.onclick = e => {
+      e.stopPropagation(); const i = +b.dataset.i; pcs.forEach((p, k) => p.classList.toggle("on", k === i));
+      $("tR").innerHTML = `<code>{{ livro[${i}] }}</code> mostra ${N[i]}: <b>${esc(pcs[i].textContent.slice(3))}</b>`;
+    });
+    Deck.on("tupla", { entra() { pcs.forEach(p => p.classList.remove("on")); $("tR").innerHTML = "A contagem começa no <b>zero</b>! Clique num índice. 👆"; } });
+  })();
+
+  // ===== Pastas =====
+  (() => {
+    const A = [["biblioteca/", "A pasta do projeto. Tudo fica aqui dentro."], ["app.py", "O <b>back-end</b>: conexão com o banco e as rotas."], ["templates/", "Pasta <b>obrigatória</b> com esse nome: é onde o <code>render_template</code> procura os HTML."], ["livros.html", "A página que mostra a tabela de livros com Jinja."], ["static/", "Arquivos que não mudam: CSS, imagens, JavaScript."], ["styles.css", "O visual da página. Ligado pelo <code>url_for('static', filename='styles.css')</code>."]];
+    document.querySelectorAll("#pastas .ar").forEach(b => b.onclick = e => {
+      e.stopPropagation(); const i = +b.dataset.i;
+      document.querySelectorAll("#pastas .ar").forEach(x => x.classList.toggle("on", x === b));
+      $("aT").textContent = A[i][0]; $("aP").innerHTML = A[i][1];
+      $("aT").parentElement.animate([{ transform: "scale(.97)", opacity: .5 }, { transform: "none", opacity: 1 }], { duration: 350 });
+    });
+    Deck.on("pastas", { entra() { document.querySelectorAll("#pastas .ar").forEach(x => x.classList.remove("on")); $("aT").textContent = "Clique num arquivo"; $("aP").textContent = "O Flask procura cada coisa numa pasta com nome certinho."; } });
+  })();
+
+  // ===== Simulador banco → site =====
+  (() => {
+    const INI = [[1, "Jogador Número 1", "Ernest Cline", 2011], [2, "Divergente", "Veronica Roth", 2011], [3, "Aurora Rising", "Amie Kaufman e Jay Kristoff", 2019]];
+    let banco, css = true, novoId = null;
+    const tabDb = () => { $("dbB").innerHTML = banco.map(l => `<tr class="${l[0] === novoId ? "nv" : ""}">${l.map(v => `<td>${esc(String(v))}</td>`).join("")}</tr>`).join(""); };
+    const site = () => {
+      const linhas = banco.map(l => `<tr>${l.map(v => `<td>${esc(String(v))}</td>`).join("")}</tr>`).join("");
+      $("nPg").innerHTML = `<div class="site ${css ? "" : "cru"}"><header><h1>Biblioteca</h1></header><main><h2>Lista de Livros</h2><table><thead><tr><th>ID</th><th>Título</th><th>Autor</th><th>Ano de Publicação</th></tr></thead><tbody>${linhas}</tbody></table></main></div>`;
+      $("nLog").textContent = `GET / 200 · fetchall() → [${banco.map(l => `(${l[0]}, '${l[1]}', …)`).join(", ")}]`;
+      $("nPg").animate([{ opacity: .2 }, { opacity: 1 }], { duration: 350 });
     };
-    const corpo = () => { const b = {}, t = $("cTit").value.trim(), a = $("cAut").value.trim(), n = parseInt($("cAno").value, 10); if (t) b.titulo = t; if (a) b.autor = a; if (n) b.ano_publicacao = n; return b; };
-    const envia = () => {
-      const txt = $("cId").value.trim(), id = parseInt(txt, 10), achou = livros.find(l => l.id_livro === id), b = corpo();
-      if (met === "GET") {
-        { resp("GET /livros", null, 200, { mensagem: "Lista de Livros", livros }, "SELECT ... FROM livros"); desenha(); document.querySelectorAll(".lv").forEach((d, i) => d.animate([{ transform: "rotate(180deg)" }, { transform: "rotate(180deg) translateY(18px)" }, { transform: "rotate(180deg)" }], { duration: 500, delay: i * 90 })); return; }
-      } else if (met === "POST") {
-        if (!b.titulo) return resp("POST /livros", b, 400, { error: "Faltou o titulo" });
-        if (livros.some(l => l.titulo.toLowerCase() === b.titulo.toLowerCase())) return resp("POST /livros", b, 400, { error: "Livro já cadastrado" }, "SELECT 1 FROM livros WHERE TITULO = ? → achou");
-        if (livros.length >= 8) return resp("POST /livros", b, 400, { error: "Estante cheia! Exclua um livro" });
-        const novo = { id_livro: livros.reduce((m, l) => Math.max(m, l.id_livro), 0) + 1, titulo: b.titulo, autor: b.autor || "", ano_publicacao: b.ano_publicacao || null };
-        livros.push(novo); resp("POST /livros", b, 201, { message: "Livro cadastrado com sucesso!" }, "INSERT INTO livros (...) VALUES (?, ?, ?)"); desenha(novo.id_livro, "novo"); confete(...centro($("est")));
-      } else if (met === "PUT") {
-        if (!achou) return resp("PUT /livros/" + (txt || "?"), b, 404, nf, "SELECT 1 ... WHERE ID_LIVRO = ? → nada");
-        Object.assign(achou, b); resp("PUT /livros/" + id, b, 200, { message: "Livro atualizado com sucesso!" }, "UPDATE livros SET ... WHERE ID_LIVRO = " + id); desenha(id);
-      } else {
-        if (!achou) return resp("DELETE /livros/" + (txt || "?"), null, 404, nf, "SELECT 1 ... WHERE ID_LIVRO = ? → nada");
-        const el = [...document.querySelectorAll(".lv")][livros.indexOf(achou)];
-        resp("DELETE /livros/" + id, null, 200, { message: "Livro excluído com sucesso!", id_livro: id }, "DELETE FROM livros WHERE ID_LIVRO = " + id);
-        livros = livros.filter(l => l !== achou);
-        el.animate([{ transform: "rotate(180deg)", opacity: 1 }, { transform: "rotate(200deg) translateY(-300px)", opacity: 0 }], { duration: 500, easing: "ease-in", fill: "forwards" }); setTimeout(() => desenha(), 520);
-      }
+    $("iGo").onclick = e => {
+      e.stopPropagation(); const t = $("iT").value.trim(), a = $("iA").value.trim(), n = parseInt($("iN").value, 10);
+      if (!t || !a || !n) { $("iS").textContent = "⚠️ preencha titulo, autor e ano"; return; }
+      if (banco.length >= 7) { $("iS").textContent = "⚠️ a demo cabe 7 livros"; return; }
+      novoId = banco.length ? banco[banco.length - 1][0] + 1 : 1; banco.push([novoId, t, a, n]); tabDb();
+      $("iS").textContent = `INSERT INTO livros (titulo, autor, ano_publicacao)\n  VALUES ('${t}', '${a}', ${n});  ✅ gravado no banco\n👉 o site ainda não mudou… aperte F5!`;
+      ["iT", "iA", "iN"].forEach(i => $(i).value = "");
     };
-    document.querySelectorAll("#sim .mt").forEach(b => b.onclick = e => { e.stopPropagation(); met = b.dataset.m; atualiza(); });
-    $("cGo").onclick = e => { e.stopPropagation(); envia(); };
-    ["cId", "cTit", "cAut", "cAno"].forEach(i => $(i).addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") envia(); }));
-    const inicia = () => { livros = INI.map(l => ({ ...l })); met = "GET"; ["cId", "cTit", "cAut", "cAno"].forEach(i => $(i).value = ""); atualiza(); desenha(); $("sR").innerHTML = '<span class="h">// 127.0.0.1:5000 — escolha um método e clique em Enviar</span>'; };
-    $("cReset").onclick = e => { e.stopPropagation(); inicia(); };
-    Deck.on("sim", { entra: inicia });
+    $("nF5").onclick = e => { e.stopPropagation(); site(); if (novoId) { confete(...centro($("nPg"))); $("iS").textContent = "🎉 F5 = novo GET / → novo SELECT → o livro novo aparece na página!"; novoId = null; tabDb(); } };
+    $("nCss").onclick = e => { e.stopPropagation(); css = !css; $("nCss").textContent = "🎨 CSS: " + (css ? "ligado" : "desligado"); site(); };
+    ["iT", "iA", "iN"].forEach(i => $(i).addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") $("iGo").click(); }));
+    Deck.on("sim", { entra() { banco = INI.map(l => [...l]); css = true; novoId = null; $("nCss").textContent = "🎨 CSS: ligado"; tabDb(); site(); $("iS").textContent = "Cadastre um livro direto no banco ⬆️"; } });
   })();
 
   quizFinal([
-    ["O que é uma API?", ["Um tipo de computador", "O 'cardápio' de pedidos que um sistema atende", "Uma linguagem de programação", "Um navegador"], 1],
-    ["Qual URL segue o REST?", ["/listarProdutos", "/Produtos_Todos", "/produtos", "/pegar?produtos"], 2],
-    ["Em /livros/<int:id>, o que é o id?", ["Um número que vem na URL", "A senha", "O método HTTP", "O nome do arquivo"], 0],
-    ["Não achei o livro. Qual status devolver?", ["200", "201", "404", "500"], 2],
-    ["Para CADASTRAR um livro novo, qual método?", ["GET", "POST", "DELETE", "PUT"], 1]
-  ], "Perfeito! Você já pensa como dev de API 🏆");
+    ["Qual comando SQL LÊ os livros do banco?", ["INSERT", "SELECT", "DELETE", "CREATE"], 1],
+    ["Para que serve o fdb?", ["Deixar o site bonito", "Conectar o Python ao Firebird", "Criar rotas", "Desenhar a tabela HTML"], 1],
+    ["O que o cursor.fetchall() devolve?", ["Só o primeiro livro", "Uma lista com todos os livros (tuplas)", "Um arquivo HTML", "Nada"], 1],
+    ["Em qual pasta fica o livros.html?", ["static", "templates", "banco", "css"], 1],
+    ["No Jinja, qual comando repete uma linha para cada livro?", ["{% for livro in livros %}", "{{ livros }}", "<repeat>", "print(livros)"], 0]
+  ], "Perfeito! Você já sabe o R do CRUD 🏆");
 </script>
 </body>
 </html>
