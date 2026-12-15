@@ -110,6 +110,9 @@
   #pratica .passos .item { padding:12px 20px } #pratica .passos .item .bola { width:50px; height:50px; font-size:24px }
   #pratica .foto { left:980px; top:280px; width:524px; height:393px }
 </style>
+<!-- VIVO:css -->
+<link rel="stylesheet" href="deck/lab.css?v=3">
+<!-- /VIVO:css -->
 </head>
 <body data-titulo="Programação Web Back-end · Aula 05" data-tema="papel">
 <div id="stage">
@@ -202,6 +205,11 @@
     <div class="nav" data-sem-clique><button class="btn sec">◀</button><button class="btn">▶ digitar</button><button class="btn sec">⏩ tudo</button></div>
   </section>
 
+<!-- VIVO:lab -->
+  <section class="slide" id="lab" data-nome="Laboratório">
+    <header class="cab"><span class="cod">// laboratório · linha a linha</span><h2 class="tit enx">Veja o Flask listar os livros</h2></header>
+  </section>
+<!-- /VIVO:lab -->
   <section class="slide liso" id="impacto" data-nome="Impacto" data-sem-hud>
     <h1 class="mega"><span class="en">O site não guarda</span><br><span class="en" style="--d:200">os livros.</span><br><span class="en destaque" style="--d:400">O banco guarda.</span></h1>
     <p class="sub en" style="--d:700">A cada visita, o Flask <b>pergunta ao banco</b> (SELECT) e monta a página na hora. 🔁</p>
@@ -256,6 +264,11 @@
     <div class="nav" data-sem-clique><button class="btn sec">◀</button><button class="btn">▶ digitar</button><button class="btn sec">⏩ tudo</button></div>
   </section>
 
+<!-- VIVO:erros -->
+  <section class="slide" id="erros" data-nome="Erro de propósito">
+    <header class="cab"><span class="cod">// erro de propósito</span><h2 class="tit enx">E se eu errar?</h2></header>
+  </section>
+<!-- /VIVO:erros -->
   <section class="slide" id="sim" data-nome="Simulador">
     <header class="cab"><span class="cod">// 17 · simulador</span><h2 class="tit enx">Do banco para o site</h2></header>
     <div class="db" data-sem-clique>
@@ -271,6 +284,11 @@
     <div class="log" id="nLog"></div>
   </section>
 
+<!-- VIVO:compl -->
+  <section class="slide" id="compl" data-nome="Complete o código">
+    <header class="cab"><span class="cod">// desafio · complete o código</span><h2 class="tit enx">Monte a rota sem olhar!</h2></header>
+  </section>
+<!-- /VIVO:compl -->
   <section class="slide" id="pratica" data-nome="Mão na massa">
     <header class="cab"><span class="cod">// 18 · mão na massa</span><h2 class="tit enx">Sua biblioteca no DEV CODE</h2></header>
     <div class="passos">
@@ -500,5 +518,14 @@
     ["No Jinja, qual comando repete uma linha para cada livro?", ["{% for livro in livros %}", "{{ livros }}", "<repeat>", "print(livros)"], 0]
   ], "Perfeito! Você já sabe o R do CRUD 🏆");
 </script>
+<!-- VIVO:js -->
+<script src="deck/lab.js?v=3"></script>
+<script>
+var LIVROS_INI = [{id_livro:1,titulo:"Jogador Número 1",autor:"Ernest Cline",ano_publicacao:2011},{id_livro:2,titulo:"Divergente",autor:"Veronica Roth",ano_publicacao:2011},{id_livro:3,titulo:"Aurora Rising",autor:"Amie Kaufman e Jay Kristoff",ano_publicacao:2019}];
+depura("lab", "@app.route('/')\ndef index():\n    cursor = con.cursor()\n    cursor.execute(\"SELECT ID_LIVRO, TITULO, AUTOR, ANO_PUBLICACAO FROM livros\")\n\n    livros = cursor.fetchall()\n    cursor.close()\n    return render_template('livros.html', livros=livros)", [{"nome": "✅ abrir a página inicial", "pedido": "GET /   (abrir 127.0.0.1:5000 no navegador)", "passos": [{"l": 1, "t": "Você abriu <code>127.0.0.1:5000/<\/code>. O Flask procura qual rota cuida do endereço <b>/<\/b>… achou esta!"}, {"l": 2, "t": "Então ele roda a função <code>index()<\/code>, de cima para baixo."}, {"l": 3, "t": "Abre o <b>cursor<\/b>: a “mão” que vai mexer no banco.", "v": {"cursor": "(aberto)"}}, {"l": 4, "t": "Manda o <b>SELECT<\/b> para o Firebird: “me dê id, título, autor e ano de <b>todos<\/b> os livros”. Repare na tabela: o banco <b>leu<\/b>, não mudou nada.", "sql": "SELECT ID_LIVRO, TITULO, AUTOR, ANO_PUBLICACAO FROM livros"}, {"l": 6, "t": "<code>fetchall()<\/code> traz <b>todas<\/b> as linhas: uma lista de tuplas, uma por livro.", "v": {"livros": "[(1, 'Jogador Número 1', 'Ernest Cline', 2011), (2, 'Divergente', 'Veronica Roth', 2011), (3, 'Aurora Rising', ...)]"}}, {"l": 7, "t": "Já pegou o que precisava: fecha o cursor.", "v": {"cursor": "(fechado)"}}, {"l": 8, "t": "Abre o <code>livros.html<\/code> e entrega a lista <code>livros<\/code>. O <code>{% for %}<\/code> do HTML desenha uma linha da tabela para cada livro.", "fim": {"st": "200 OK", "html": "📄 página <b>livros.html<\/b> com <b>3 livros<\/b> na tabela ✅"}}]}]);
+erros("erros", [["esquecer o render_template no import", "from flask import Flask   ⟵\n...\nreturn render_template('livros.html', livros=livros)", "NameError: name 'render_template' is not defined", "Toda ferramenta do Flask que você usa precisa estar no <code>import<\/code> lá em cima."], ["fetchone() no lugar de fetchall()", "livros = cursor.fetchone()   ⟵", "<span class='y'>A tabela mostra só 1 livro… todo bagunçado<\/span> 😵", "<code>fetchone<\/code> traz <b>uma<\/b> linha; <code>fetchall<\/code> traz <b>todas<\/b>. Para listar, é <code>fetchall<\/code>."], ["livros.html fora da pasta templates", "# meu_projeto/\n#   app.py\n#   livros.html   ⟵", "jinja2.exceptions.TemplateNotFound: livros.html", "O <code>render_template<\/code> só procura dentro da pasta <b>templates<\/b>."], ["esquecer o livros=livros", "return render_template('livros.html')   ⟵", "<span class='y'>A página abre… mas a tabela vem vazia<\/span> 🤷", "O HTML só enxerga o que você <b>entrega<\/b> para ele: <code>livros=livros<\/code>."]]);
+completa("compl", "@app.route(⟦0⟧)\ndef index():\n    cursor = ⟦1⟧\n    cursor.execute(\"SELECT ID_LIVRO, TITULO, AUTOR, ANO_PUBLICACAO FROM livros\")\n\n    livros = cursor.⟦2⟧\n    cursor.close()\n    return render_template(⟦3⟧, livros=⟦4⟧)\n", [[["'index.html'", "'/'", "'/livros'"], 1], [["con.cursor()", "fdb.cursor()", "con.commit()"], 0], [["fetchone()", "close()", "fetchall()"], 2], [["'templates'", "'livros.html'", "livros.html"], 1], [["livros", "'livros'", "cursor"], 0]]);
+</script>
+<!-- /VIVO:js -->
 </body>
 </html>
